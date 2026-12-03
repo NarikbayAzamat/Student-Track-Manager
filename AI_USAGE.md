@@ -7,12 +7,6 @@
 
 The sketches in `/design` (Part A) I made myself, before any code.
 
-## My 3 most useful prompts
-
-1. *(SIS1)* "Act as a university student completing an Android Development assignment… Create a simple Android application called Student Task Manager… Do not use Firebase, authentication or a backend server."
-2. *(SIS3)* "This is the android project that we already started… Sketches are located in /design folder. Read the SIS 3 pdf and complete the task with all requirements… make commits to the repository. Also update the README file. Make the Current Folder Structure part clear and presentable."
-3. TODO: add a third prompt you used yourself (for example asking AI to explain how the navigation argument works).
-
 ## One case where the AI was wrong or produced something ugly
 
 The README that AI generated for SIS1 had a **wrong and ugly "Current Folder Structure"**. It was drawn with `+--` and `|` characters, so it was hard to read on GitHub, and it only showed `MainActivity.kt`. After I added `Task.kt`, `SampleData.kt` and `Spacing.kt`, the README no longer matched the real project. I noticed it when I compared the README with the Project view in Android Studio. I asked AI to redraw it as a proper tree, then checked every file and folder against Android Studio myself.
