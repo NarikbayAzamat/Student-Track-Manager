@@ -12,7 +12,7 @@ import com.example.studenttaskmanager.data.Task
 import com.example.studenttaskmanager.data.sampleTasks
 import com.example.studenttaskmanager.ui.screens.AddTaskScreen
 import com.example.studenttaskmanager.ui.screens.TaskDetailScreen
-import com.example.studenttaskmanager.ui.screens.TaskListScreen
+import com.example.studenttaskmanager.ui.screens.list.TaskListRoute
 
 // Names of the screens (routes)
 object Routes {
@@ -34,8 +34,7 @@ fun AppNavigation() {
     NavHost(navController = navController, startDestination = Routes.TASK_LIST) {
 
         composable(Routes.TASK_LIST) {
-            TaskListScreen(
-                tasks = tasks,
+            TaskListRoute(
                 onTaskClick = { taskId -> navController.navigate(Routes.taskDetail(taskId)) },
                 onAddClick = { navController.navigate(Routes.ADD_TASK) }
             )
