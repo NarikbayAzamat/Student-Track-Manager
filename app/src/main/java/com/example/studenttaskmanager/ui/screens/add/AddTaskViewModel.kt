@@ -1,0 +1,82 @@
+package com.example.studenttaskmanager.ui.screens.add
+
+import android.util.Log
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.studenttaskmanager.data.TaskRepository
+import com.example.studenttaskmanager.data.categories as taskCategories
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class AddTaskUiState(
+    val title: String = "",
+    val description: String = "",
+    val selectedCategory: String = taskCategories.first(),
+    val categories: List<String> = taskCategories,
+    val isSaving: Boolean = false,
+    val isSaved: Boolean = false  // true -> the screen goes back to the list
+) {
+    // A task without a title makes no sense, so Save is disabled
+    val canSave: Boolean
+        get() = title.isNotBlank() && !isSaving
+}
+
+// The form lives here and not in remember {}, so the typed text survives rotation
+class AddTaskViewModel(
+    private val repository: TaskRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(AddTaskUiState())
+    val uiState: StateFlow<AddTaskUiState> = _uiState.asStateFlow()
+
+    init {
+        Log.d(TAG, "init")
+    }
+
+    fun onTitleChange(text: String) {
+        _uiState.update { it.copy(title = text) }
+    }
+
+    fun onDescriptionChange(text: String) {
+        _uiState.update { it.copy(description = text) }
+    }
+
+    fun onCategorySelected(category: String) {
+        _uiState.update { it.copy(selectedCategory = category) }
+    }
+
+    fun onSaveClick() {
+        val state = _uiState.value
+        if (!state.canSave) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSaving = true) }
+            repository.addTask(
+                title = state.title.trim(),
+                description = state.description.trim(),
+                category = state.selectedCategory
+            )
+            _uiState.update { it.copy(isSaving = false, isSaved = true) }
+        }
+    }
+
+    override fun onCleared() {
+        Log.d(TAG, "onCleared")
+        super.onCleared()
+    }
+
+    companion object {
+        private const val TAG = "AddTaskViewModel"
+
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                AddTaskViewModel(repository = TaskRepository.instance)
+            }
+        }
+    }
+}

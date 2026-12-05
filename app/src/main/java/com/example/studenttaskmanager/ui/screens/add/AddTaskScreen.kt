@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.screens
+package com.example.studenttaskmanager.ui.screens.add
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -20,31 +20,26 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.studenttaskmanager.data.categories
 import com.example.studenttaskmanager.ui.components.SectionHeader
 import com.example.studenttaskmanager.ui.components.TagChip
 import com.example.studenttaskmanager.ui.components.TaskAppBar
 import com.example.studenttaskmanager.ui.theme.Spacing
 import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
 
-// Form screen: Scaffold -> TopAppBar with back + Column(labels, text fields,
+// Stateless form screen: it gets AddTaskUiState and lambdas, it does not know the ViewModel.
+// Scaffold -> TopAppBar with back + Column(labels, text fields,
 // LazyRow of category chips, Row with Cancel and Save buttons)
 @Composable
 fun AddTaskScreen(
-    onBackClick: () -> Unit,
-    onSaveClick: (title: String, description: String, category: String) -> Unit
+    uiState: AddTaskUiState,
+    onTitleChange: (String) -> Unit,
+    onDescriptionChange: (String) -> Unit,
+    onCategorySelected: (String) -> Unit,
+    onSaveClick: () -> Unit,
+    onBackClick: () -> Unit
 ) {
-    // Form state: remember + mutableStateOf
-    var title by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(categories.first()) }
-
     Scaffold(
         topBar = { TaskAppBar(title = "Add task", onBackClick = onBackClick) }
     ) { innerPadding ->
@@ -58,8 +53,8 @@ fun AddTaskScreen(
         ) {
             SectionHeader(text = "Title")
             OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
+                value = uiState.title,
+                onValueChange = onTitleChange,
                 placeholder = { Text(text = "Task title") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -67,8 +62,8 @@ fun AddTaskScreen(
 
             SectionHeader(text = "Description")
             OutlinedTextField(
-                value = description,
-                onValueChange = { description = it },
+                value = uiState.description,
+                onValueChange = onDescriptionChange,
                 placeholder = { Text(text = "Details") },
                 minLines = 4,
                 modifier = Modifier.fillMaxWidth()
@@ -76,11 +71,11 @@ fun AddTaskScreen(
 
             SectionHeader(text = "Category")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                items(categories) { category ->
+                items(uiState.categories) { category ->
                     TagChip(
                         label = category,
-                        selected = category == selectedCategory,
-                        onClick = { selectedCategory = category }
+                        selected = category == uiState.selectedCategory,
+                        onClick = { onCategorySelected(category) }
                     )
                 }
             }
@@ -97,32 +92,49 @@ fun AddTaskScreen(
                     Text(text = "Cancel")
                 }
                 Button(
-                    onClick = { onSaveClick(title.trim(), description.trim(), selectedCategory) },
-                    // A task without a title makes no sense, so Save is disabled
-                    enabled = title.isNotBlank(),
+                    onClick = onSaveClick,
+                    enabled = uiState.canSave,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = Spacing.touchTarget)
                 ) {
-                    Text(text = "Save")
+                    Text(text = if (uiState.isSaving) "Saving..." else "Save")
                 }
             }
         }
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun AddTaskScreenPreview() {
+private fun AddTaskScreenForPreview(uiState: AddTaskUiState) {
     StudentTaskManagerTheme {
-        AddTaskScreen(onBackClick = {}, onSaveClick = { _, _, _ -> })
+        AddTaskScreen(
+            uiState = uiState,
+            onTitleChange = {},
+            onDescriptionChange = {},
+            onCategorySelected = {},
+            onSaveClick = {},
+            onBackClick = {}
+        )
     }
 }
 
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Dark")
+@Preview(showBackground = true, name = "Empty form")
+@Composable
+fun AddTaskScreenPreview() {
+    AddTaskScreenForPreview(AddTaskUiState())
+}
+
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Filled, dark")
 @Composable
 fun AddTaskScreenDarkPreview() {
-    StudentTaskManagerTheme {
-        AddTaskScreen(onBackClick = {}, onSaveClick = { _, _, _ -> })
-    }
+    AddTaskScreenForPreview(
+        AddTaskUiState(title = "Read chapter 4", description = "Pages 80-110", selectedCategory = "Reading")
+    )
+}
+
+@Preview(showBackground = true, name = "Saving")
+@Composable
+fun AddTaskScreenSavingPreview() {
+    AddTaskScreenForPreview(AddTaskUiState(title = "Read chapter 4", isSaving = true))
 }

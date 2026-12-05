@@ -1,35 +1,30 @@
 package com.example.studenttaskmanager.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.remember
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.studenttaskmanager.data.Task
-import com.example.studenttaskmanager.data.sampleTasks
-import com.example.studenttaskmanager.ui.screens.AddTaskScreen
+import com.example.studenttaskmanager.ui.screens.add.AddTaskRoute
 import com.example.studenttaskmanager.ui.screens.detail.TaskDetailRoute
+import com.example.studenttaskmanager.ui.screens.detail.TaskDetailViewModel
 import com.example.studenttaskmanager.ui.screens.list.TaskListRoute
 
 // Names of the screens (routes)
 object Routes {
     const val TASK_LIST = "task_list"
     const val ADD_TASK = "add_task"
-    const val TASK_DETAIL = "task_detail/{taskId}"
+    const val TASK_DETAIL = "task_detail/{${TaskDetailViewModel.TASK_ID_ARG}}"
 
     fun taskDetail(taskId: Int) = "task_detail/$taskId"
 }
 
+// Navigation only connects the Routes. The data lives in TaskRepository,
+// and each screen gets its own ViewModel from its Route.
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
-
-    // The list of tasks lives here so all screens share it.
-    // For now it is only in memory (local storage comes later in the semester).
-    val tasks = remember { mutableStateListOf<Task>().apply { addAll(sampleTasks) } }
 
     NavHost(navController = navController, startDestination = Routes.TASK_LIST) {
 
@@ -42,7 +37,7 @@ fun AppNavigation() {
 
         composable(
             route = Routes.TASK_DETAIL,
-            arguments = listOf(navArgument("taskId") { type = NavType.IntType })
+            arguments = listOf(navArgument(TaskDetailViewModel.TASK_ID_ARG) { type = NavType.IntType })
         ) {
             // TaskDetailViewModel reads "taskId" from its SavedStateHandle
             TaskDetailRoute(
@@ -51,14 +46,8 @@ fun AppNavigation() {
         }
 
         composable(Routes.ADD_TASK) {
-            AddTaskScreen(
-                onBackClick = { navController.navigateUp() },
-                onSaveClick = { title, description, category ->
-                    val newId = (tasks.maxOfOrNull { it.id } ?: 0) + 1
-                    // New task goes to the top of the list
-                    tasks.add(0, Task(newId, title, description, category, isCompleted = false))
-                    navController.navigateUp()
-                }
+            AddTaskRoute(
+                onBackClick = { navController.navigateUp() }
             )
         }
     }
