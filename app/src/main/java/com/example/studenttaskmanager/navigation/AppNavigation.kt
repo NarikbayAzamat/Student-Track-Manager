@@ -11,7 +11,7 @@ import androidx.navigation.navArgument
 import com.example.studenttaskmanager.data.Task
 import com.example.studenttaskmanager.data.sampleTasks
 import com.example.studenttaskmanager.ui.screens.AddTaskScreen
-import com.example.studenttaskmanager.ui.screens.TaskDetailScreen
+import com.example.studenttaskmanager.ui.screens.detail.TaskDetailRoute
 import com.example.studenttaskmanager.ui.screens.list.TaskListRoute
 
 // Names of the screens (routes)
@@ -43,24 +43,10 @@ fun AppNavigation() {
         composable(
             route = Routes.TASK_DETAIL,
             arguments = listOf(navArgument("taskId") { type = NavType.IntType })
-        ) { backStackEntry ->
-            // Read the id from the route and find the task with this id
-            val taskId = backStackEntry.arguments?.getInt("taskId") ?: -1
-            val task = tasks.find { it.id == taskId }
-
-            TaskDetailScreen(
-                task = task,
-                onBackClick = { navController.navigateUp() },
-                onCompletedChange = { checked ->
-                    val index = tasks.indexOfFirst { it.id == taskId }
-                    if (index != -1) {
-                        tasks[index] = tasks[index].copy(isCompleted = checked)
-                    }
-                },
-                onDeleteClick = {
-                    tasks.removeAll { it.id == taskId }
-                    navController.navigateUp()
-                }
+        ) {
+            // TaskDetailViewModel reads "taskId" from its SavedStateHandle
+            TaskDetailRoute(
+                onBackClick = { navController.navigateUp() }
             )
         }
 

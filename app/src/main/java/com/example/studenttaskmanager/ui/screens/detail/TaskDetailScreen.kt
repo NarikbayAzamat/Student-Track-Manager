@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.screens
+package com.example.studenttaskmanager.ui.screens.detail
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -22,10 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.studenttaskmanager.data.Task
 import com.example.studenttaskmanager.data.sampleTasks
 import com.example.studenttaskmanager.ui.components.EmptyState
 import com.example.studenttaskmanager.ui.components.InfoBadge
+import com.example.studenttaskmanager.ui.components.LoadingState
 import com.example.studenttaskmanager.ui.components.SectionHeader
 import com.example.studenttaskmanager.ui.components.TaskAppBar
 import com.example.studenttaskmanager.ui.theme.Spacing
@@ -33,10 +33,10 @@ import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
 
 // Detail screen: Scaffold -> TopAppBar with back + Column(title, Row of badges,
 // description, Row with label + Switch, delete button)
-// task is null when no task has the id from navigation.
+// Stateless: it gets TaskDetailUiState and lambdas, it does not know the ViewModel.
 @Composable
 fun TaskDetailScreen(
-    task: Task?,
+    uiState: TaskDetailUiState,
     onBackClick: () -> Unit,
     onCompletedChange: (Boolean) -> Unit,
     onDeleteClick: () -> Unit
@@ -44,7 +44,10 @@ fun TaskDetailScreen(
     Scaffold(
         topBar = { TaskAppBar(title = "Task details", onBackClick = onBackClick) }
     ) { innerPadding ->
-        if (task == null) {
+        val task = uiState.task
+        if (uiState.isLoading) {
+            LoadingState(text = "Loading task...", modifier = Modifier.padding(innerPadding))
+        } else if (task == null) {
             EmptyState(
                 title = "Task not found",
                 message = "This task may have been deleted.",
@@ -120,19 +123,36 @@ fun TaskDetailScreen(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, name = "Content")
 @Composable
 fun TaskDetailScreenPreview() {
     StudentTaskManagerTheme {
-        TaskDetailScreen(task = sampleTasks[1], onBackClick = {}, onCompletedChange = {}, onDeleteClick = {})
+        TaskDetailScreen(
+            uiState = TaskDetailUiState(isLoading = false, task = sampleTasks[1]),
+            onBackClick = {}, onCompletedChange = {}, onDeleteClick = {}
+        )
     }
 }
 
-@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Dark")
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Content dark")
 @Composable
 fun TaskDetailScreenDarkPreview() {
     StudentTaskManagerTheme {
-        TaskDetailScreen(task = sampleTasks[3], onBackClick = {}, onCompletedChange = {}, onDeleteClick = {})
+        TaskDetailScreen(
+            uiState = TaskDetailUiState(isLoading = false, task = sampleTasks[3]),
+            onBackClick = {}, onCompletedChange = {}, onDeleteClick = {}
+        )
+    }
+}
+
+@Preview(showBackground = true, name = "Loading")
+@Composable
+fun TaskDetailScreenLoadingPreview() {
+    StudentTaskManagerTheme {
+        TaskDetailScreen(
+            uiState = TaskDetailUiState(isLoading = true),
+            onBackClick = {}, onCompletedChange = {}, onDeleteClick = {}
+        )
     }
 }
 
@@ -140,6 +160,9 @@ fun TaskDetailScreenDarkPreview() {
 @Composable
 fun TaskDetailScreenNotFoundPreview() {
     StudentTaskManagerTheme {
-        TaskDetailScreen(task = null, onBackClick = {}, onCompletedChange = {}, onDeleteClick = {})
+        TaskDetailScreen(
+            uiState = TaskDetailUiState(isLoading = false, task = null),
+            onBackClick = {}, onCompletedChange = {}, onDeleteClick = {}
+        )
     }
 }
