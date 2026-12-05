@@ -22,8 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.studenttaskmanager.Task
-import com.example.studenttaskmanager.sampleTasks
+import com.example.studenttaskmanager.data.Task
+import com.example.studenttaskmanager.data.sampleTasks
 import com.example.studenttaskmanager.ui.components.EmptyState
 import com.example.studenttaskmanager.ui.components.InfoBadge
 import com.example.studenttaskmanager.ui.components.SectionHeader

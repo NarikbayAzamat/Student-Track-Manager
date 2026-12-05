@@ -22,9 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.studenttaskmanager.R
-import com.example.studenttaskmanager.Task
-import com.example.studenttaskmanager.categories
-import com.example.studenttaskmanager.sampleTasks
+import com.example.studenttaskmanager.data.Task
+import com.example.studenttaskmanager.data.categories
+import com.example.studenttaskmanager.data.sampleTasks
 import com.example.studenttaskmanager.ui.components.EmptyState
 import com.example.studenttaskmanager.ui.components.SectionHeader
 import com.example.studenttaskmanager.ui.components.TagChip

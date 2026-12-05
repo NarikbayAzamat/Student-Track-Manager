@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager
+package com.example.studenttaskmanager.data
 
 data class Task(
     val id: Int,

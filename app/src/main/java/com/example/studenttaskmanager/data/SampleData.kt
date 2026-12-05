@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager
+package com.example.studenttaskmanager.data
 
 // Categories shown as filter chips. "Project" has no sample tasks on purpose,
 // so you can see the empty state by selecting it.

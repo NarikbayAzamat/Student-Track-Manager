@@ -26,7 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.studenttaskmanager.categories
+import com.example.studenttaskmanager.data.categories
 import com.example.studenttaskmanager.ui.components.SectionHeader
 import com.example.studenttaskmanager.ui.components.TagChip
 import com.example.studenttaskmanager.ui.components.TaskAppBar

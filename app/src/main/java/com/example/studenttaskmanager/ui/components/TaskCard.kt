@@ -17,8 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.studenttaskmanager.Task
-import com.example.studenttaskmanager.sampleTasks
+import com.example.studenttaskmanager.data.Task
+import com.example.studenttaskmanager.data.sampleTasks
 import com.example.studenttaskmanager.ui.theme.Spacing
 import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
 
