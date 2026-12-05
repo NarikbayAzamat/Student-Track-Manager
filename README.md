@@ -148,13 +148,24 @@ All searching and filtering happens in `TaskListViewModel.applyFilters()`, not i
 
 ### Proof: rotation
 
-`MainActivity` logs `onCreate`, `onStart`, `onResume`, `onPause`, `onStop` and `onDestroy`. Each ViewModel logs `init` and `onCleared`. This is Logcat after rotating the phone on the list screen (filter: `tag:MainActivity | tag:ViewModel`):
+`MainActivity` logs `onCreate`, `onStart`, `onResume`, `onPause`, `onStop` and `onDestroy`. Each ViewModel logs `init` and `onCleared`. This is Logcat after I typed "exam" in the search, selected the **Exam** chip and rotated the phone twice (portrait → landscape → portrait) on the list screen. Logcat filter: `tag:MainActivity | tag:ViewModel`.
 
 ```text
-LOGCAT_PLACEHOLDER
+2026-12-06 03:42:13.410  9391-9391  MainActivity            com.example.studenttaskmanager       D  onPause
+2026-12-06 03:42:13.423  9391-9391  MainActivity            com.example.studenttaskmanager       D  onStop
+2026-12-06 03:42:13.452  9391-9391  MainActivity            com.example.studenttaskmanager       D  onDestroy
+2026-12-06 03:42:13.470  9391-9391  MainActivity            com.example.studenttaskmanager       D  onCreate
+2026-12-06 03:42:13.479  9391-9391  MainActivity            com.example.studenttaskmanager       D  onStart
+2026-12-06 03:42:13.481  9391-9391  MainActivity            com.example.studenttaskmanager       D  onResume
+2026-12-06 03:42:16.322  9391-9391  MainActivity            com.example.studenttaskmanager       D  onPause
+2026-12-06 03:42:16.328  9391-9391  MainActivity            com.example.studenttaskmanager       D  onStop
+2026-12-06 03:42:16.386  9391-9391  MainActivity            com.example.studenttaskmanager       D  onDestroy
+2026-12-06 03:42:16.403  9391-9391  MainActivity            com.example.studenttaskmanager       D  onCreate
+2026-12-06 03:42:16.414  9391-9391  MainActivity            com.example.studenttaskmanager       D  onStart
+2026-12-06 03:42:16.415  9391-9391  MainActivity            com.example.studenttaskmanager       D  onResume
 ```
 
-**Why the Activity was recreated but the ViewModel was not.** Rotation is a configuration change, so Android destroys `MainActivity` and creates a new one: we see `onPause → onStop → onDestroy` and then `onCreate → onStart → onResume` again. But `TaskListViewModel` did not log `onCleared` or a new `init`. ViewModels are kept in a `ViewModelStore`, which Android keeps alive during a configuration change and gives to the new Activity, so the new screen gets the same ViewModel back. Because of this, the search text, the selected filter and the loaded tasks are still there after rotation, and the app does not wait for the "server" again. `onCleared()` is called only when the screen is really finished, for example when I press back on the detail screen.
+**Why the Activity was recreated but the ViewModel was not.** Rotation is a configuration change, so Android destroys `MainActivity` and creates a new one: for each rotation we see `onPause → onStop → onDestroy` and then `onCreate → onStart → onResume` again. But there is not a single `TaskListViewModel` line between them: no `onCleared` and no new `init` (its only `init` was when the app first started). ViewModels are kept in a `ViewModelStore`, which Android keeps alive during a configuration change and gives to the new Activity, so the new screen gets the same ViewModel back. Because of this, the search text, the selected filter and the loaded tasks are still there after rotation, and the app does not wait for the "server" again. `onCleared()` is called only when the screen is really finished, for example when I press back on the detail screen.
 
 ### Tests
 
