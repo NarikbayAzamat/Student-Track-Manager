@@ -9,22 +9,28 @@ Built with **Kotlin** and **Jetpack Compose** (Material 3) as a university assig
 ## Functionality
 
 - User can see all tasks in a scrollable list (12 sample tasks).
+- User can search tasks by title or description.
 - User can filter tasks by category with chips (All, Homework, Exam, Reading, Project, Personal).
+- While tasks are "downloading", a loading spinner is shown.
+- If loading fails, an error message with a **Retry** button is shown (test it with the ⚠ button in the top bar).
 - User can open a task to see its full details.
 - User can mark a task as completed with a switch.
 - Completed tasks are crossed out and shown as "Done".
 - User can delete a task from the detail screen.
 - User can add a new task with a title, description and category.
 - The Save button is disabled while the title is empty.
-- A friendly empty state is shown when a category has no tasks.
+- A friendly empty state is shown when no task matches the search or filter.
+- Search text, selected filter and the typed form survive phone rotation.
 - Long task titles are cut with "..." so the layout does not break.
 - The app supports light and dark mode.
 
-> Tasks are kept in memory for now. Saving them on the phone (local storage) and editing tasks are planned for the next assignments.
+> Tasks are kept in memory inside `TaskRepository`, which pretends to be a slow server. Saving them on the phone (database) is planned for the next assignments; only the repository will change.
 
 ---
 
 ## Screens
+
+*(Screenshots from SIS 3. Since SIS 4 the list screen also has a search field and the ⚠ button in the top bar.)*
 
 | Screen | Light mode | Dark mode |
 |---|---|---|
@@ -64,21 +70,19 @@ The labeled sketches are in the [`design/`](design) folder (they were my first c
 
 ## How it is built
 
-**Navigation.** Navigation Compose connects the 3 screens (`navigation/AppNavigation.kt`). The list screen opens `task_detail/{taskId}`; the detail screen reads `taskId` as an `Int` argument and finds the task with `tasks.find { it.id == taskId }`.
+**Navigation.** Navigation Compose connects the 3 screens (`navigation/AppNavigation.kt`). The list screen opens `task_detail/{taskId}`; `TaskDetailViewModel` reads `taskId` from its `SavedStateHandle`.
 
-**State.**
-- Category filter: `rememberSaveable { mutableStateOf("All") }` in `TaskListScreen`.
-- Add task form: `remember { mutableStateOf("") }` for title, description and category.
-- The task list itself is a `mutableStateListOf<Task>()` in `AppNavigation`, so every screen sees the same tasks.
+**Architecture.** MVVM — see the [Architecture](#architecture-mvvm) section below.
 
 **Reusable composables** (`ui/components/`):
 
 | Component | What it is | Used in |
 |---|---|---|
-| `TaskAppBar` | Top bar with optional back arrow | List, Details, Add task |
+| `TaskAppBar` | Top bar with optional back arrow and action icons | List, Details, Add task |
 | `SectionHeader` | Small primary-colored title | List, Details, Add task |
 | `TagChip` | Selectable filter chip | List (filter), Add task (category) |
-| `EmptyState` | Image + title + message | List (empty category), Details (task not found) |
+| `EmptyState` | Image + title + message (+ optional button) | List (empty + error with Retry), Details (task not found) |
+| `LoadingState` | Spinner + text | List, Details |
 | `CategoryAvatar` | Square with category letters | `TaskCard` |
 | `InfoBadge` | Non-clickable label | Details (category and status) |
 | `TaskCard` | One task in the list | List |
@@ -93,51 +97,136 @@ Every screen and component has a `@Preview`, including dark mode previews.
 
 ---
 
+## Architecture (MVVM)
+
+![MVVM architecture](design/04-architecture-mvvm.png)
+
+The plan I made before refactoring is in [`design/04-architecture-plan.md`](design/04-architecture-plan.md).
+
+Like a restaurant:
+
+| Layer | In the restaurant | In my app |
+|---|---|---|
+| **View** | the waiter: shows things, passes orders, never cooks | `TaskListScreen`, `TaskDetailScreen`, `AddTaskScreen` (stateless) + `...Route` composables |
+| **ViewModel** | the chef: takes orders, prepares the state, survives rotation | `TaskListViewModel`, `TaskDetailViewModel`, `AddTaskViewModel` |
+| **Model / Repository** | the fridge: stores the data | `data/TaskRepository.kt` (+ `Task`, `SampleData`) |
+
+**Events go up, state comes down.**
+
+- Each screen gets only a `uiState` and lambdas. It does not know a ViewModel exists, so I can preview it in any state (loading, content, empty, error) with a fake `UiState`.
+- Each `...Route` gets its ViewModel with `viewModel(factory = ...)`, collects `uiState` with `collectAsStateWithLifecycle()`, and passes `viewModel::onSomething` as the lambdas.
+- Each ViewModel has a `private val _uiState = MutableStateFlow(...)` and a public read-only `val uiState: StateFlow`. It only changes the state with `_uiState.update { it.copy(...) }`.
+- `TaskRepository` owns the tasks (`tasks: StateFlow<List<Task>>`). `loadTasks()` waits `delay(1500)` like a server and throws `IOException` when `shouldFail = true`.
+
+**TaskListUiState** — `isLoading`, `tasks`, `searchQuery`, `selectedCategory`, `categories`, `errorMessage`
+
+| State | When | What the screen shows |
+|---|---|---|
+| Loading | `isLoading == true` | `LoadingState` spinner |
+| Error | `errorMessage != null` | `EmptyState` with ⚠ and **Retry** |
+| Empty | `tasks.isEmpty()` | `EmptyState` "No tasks found" |
+| Content | otherwise | `LazyColumn` of `TaskCard`s |
+
+**Events handled by the ViewModels**
+
+- `TaskListViewModel`: `onSearchChange`, `onCategorySelected`, `onRetry`, `onSimulateErrorClick`
+- `TaskDetailViewModel`: `onCompletedChange`, `onDeleteClick`
+- `AddTaskViewModel`: `onTitleChange`, `onDescriptionChange`, `onCategorySelected`, `onSaveClick`
+
+All searching and filtering happens in `TaskListViewModel.applyFilters()`, not in a composable.
+
+### Trace one click: the user taps the "Exam" chip
+
+1. **View.** In `ui/screens/list/TaskListScreen.kt` the chip is a `TagChip` with `onClick = { onCategorySelected(category) }`. The screen only calls the lambda.
+2. **Route.** `ui/screens/list/TaskListRoute.kt` passed `onCategorySelected = viewModel::onCategorySelected`, so the call goes to the ViewModel.
+3. **ViewModel.** `TaskListViewModel.onCategorySelected("Exam")`:
+   - saves "Exam" in `savedStateHandle["selected_category"]`
+   - calls `_uiState.update { it.copy(selectedCategory = "Exam") }`
+   - calls `applyFilters()`, which filters `allTasks` (the list it got from `TaskRepository.tasks`) and updates the state again with `copy(tasks = filtered)`.
+4. **State comes down.** `uiState` is a `StateFlow`, so it sends the new `TaskListUiState`. `collectAsStateWithLifecycle()` in `TaskListRoute` receives it, and Compose recomposes `TaskListScreen`.
+5. **Screen.** The "Exam" chip is now selected (`category == uiState.selectedCategory`) and the `LazyColumn` shows only exam tasks. If the search also matches nothing, `uiState.tasks` is empty and the empty state is shown instead.
+
+### Proof: rotation
+
+`MainActivity` logs `onCreate`, `onStart`, `onResume`, `onPause`, `onStop` and `onDestroy`. Each ViewModel logs `init` and `onCleared`. This is Logcat after rotating the phone on the list screen (filter: `tag:MainActivity | tag:ViewModel`):
+
+```text
+LOGCAT_PLACEHOLDER
+```
+
+**Why the Activity was recreated but the ViewModel was not.** Rotation is a configuration change, so Android destroys `MainActivity` and creates a new one: we see `onPause → onStop → onDestroy` and then `onCreate → onStart → onResume` again. But `TaskListViewModel` did not log `onCleared` or a new `init`. ViewModels are kept in a `ViewModelStore`, which Android keeps alive during a configuration change and gives to the new Activity, so the new screen gets the same ViewModel back. Because of this, the search text, the selected filter and the loaded tasks are still there after rotation, and the app does not wait for the "server" again. `onCleared()` is called only when the screen is really finished, for example when I press back on the detail screen.
+
+### Tests
+
+`app/src/test/.../TaskListViewModelTest.kt` tests `TaskListViewModel` without a phone:
+- choosing a category shows only tasks of that category
+- search finds tasks by title
+- a failed load shows an error, and `onRetry()` loads the tasks
+
+Run them in Android Studio: right-click `TaskListViewModelTest` → **Run**.
+
+---
+
 ## Current Folder Structure
 
 ```text
 StudentTaskManager/
 ├── app/
-│   ├── build.gradle.kts                     # app module config + dependencies
-│   └── src/main/
-│       ├── AndroidManifest.xml
-│       ├── java/com/example/studenttaskmanager/
-│       │   ├── MainActivity.kt              # entry point, sets the theme and navigation
-│       │   ├── Task.kt                      # data class Task
-│       │   ├── SampleData.kt                # 12 sample tasks + list of categories
-│       │   ├── navigation/
-│       │   │   └── AppNavigation.kt         # NavHost, routes, shared task list
-│       │   └── ui/
-│       │       ├── components/              # reusable composables
-│       │       │   ├── CategoryAvatar.kt
-│       │       │   ├── EmptyState.kt
-│       │       │   ├── InfoBadge.kt
-│       │       │   ├── SectionHeader.kt
-│       │       │   ├── TagChip.kt
-│       │       │   ├── TaskAppBar.kt
-│       │       │   └── TaskCard.kt
-│       │       ├── screens/                 # one file per screen
-│       │       │   ├── TaskListScreen.kt
-│       │       │   ├── TaskDetailScreen.kt
-│       │       │   └── AddTaskScreen.kt
-│       │       └── theme/                   # the design system
-│       │           ├── Color.kt             # the only file with color values
-│       │           ├── Spacing.kt           # 4 / 8 / 16 / 24 dp + sizes
-│       │           ├── Theme.kt             # light + dark color schemes
-│       │           └── Type.kt              # text styles
-│       └── res/
-│           ├── drawable/                    # ic_task, ic_add, ic_arrow_back + launcher icon
-│           ├── mipmap-*/                    # launcher icons
-│           ├── values/                      # strings.xml, themes.xml
-│           ├── values-night/                # themes.xml for dark mode
-│           └── xml/                         # backup rules
-├── design/                                  # labeled sketches of every screen (Part A)
-├── screenshots/                             # app screenshots, light + dark
+│   ├── build.gradle.kts                         # app module config + dependencies
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml
+│       │   ├── java/com/example/studenttaskmanager/
+│       │   │   ├── MainActivity.kt              # entry point + lifecycle logs
+│       │   │   ├── data/                        # MODEL (the fridge)
+│       │   │   │   ├── Task.kt                  # data class Task
+│       │   │   │   ├── SampleData.kt            # 12 sample tasks + categories
+│       │   │   │   └── TaskRepository.kt        # owns the tasks, delay() + simulated error
+│       │   │   ├── navigation/
+│       │   │   │   └── AppNavigation.kt         # NavHost + routes, connects the Routes
+│       │   │   └── ui/
+│       │   │       ├── screens/                 # VIEW + VIEWMODEL, one folder per screen
+│       │   │       │   ├── list/
+│       │   │       │   │   ├── TaskListScreen.kt      # stateless screen + 4 state previews
+│       │   │       │   │   ├── TaskListRoute.kt       # ViewModel -> screen
+│       │   │       │   │   └── TaskListViewModel.kt   # TaskListUiState + events
+│       │   │       │   ├── detail/
+│       │   │       │   │   ├── TaskDetailScreen.kt
+│       │   │       │   │   ├── TaskDetailRoute.kt
+│       │   │       │   │   └── TaskDetailViewModel.kt # id from SavedStateHandle
+│       │   │       │   └── add/
+│       │   │       │       ├── AddTaskScreen.kt
+│       │   │       │       ├── AddTaskRoute.kt
+│       │   │       │       └── AddTaskViewModel.kt
+│       │   │       ├── components/              # reusable composables
+│       │   │       │   ├── CategoryAvatar.kt
+│       │   │       │   ├── EmptyState.kt
+│       │   │       │   ├── InfoBadge.kt
+│       │   │       │   ├── LoadingState.kt
+│       │   │       │   ├── SectionHeader.kt
+│       │   │       │   ├── TagChip.kt
+│       │   │       │   ├── TaskAppBar.kt
+│       │   │       │   └── TaskCard.kt
+│       │   │       └── theme/                   # the design system
+│       │   │           ├── Color.kt             # the only file with color values
+│       │   │           ├── Spacing.kt           # 4 / 8 / 16 / 24 dp + sizes
+│       │   │           ├── Theme.kt             # light + dark color schemes
+│       │   │           └── Type.kt              # text styles
+│       │   └── res/
+│       │       ├── drawable/                    # ic_task, ic_add, ic_arrow_back, ic_warning
+│       │       ├── mipmap-*/                    # launcher icons
+│       │       ├── values/                      # strings.xml, themes.xml
+│       │       ├── values-night/                # themes.xml for dark mode
+│       │       └── xml/                         # backup rules
+│       └── test/java/com/example/studenttaskmanager/
+│           └── TaskListViewModelTest.kt         # unit tests for the ViewModel
+├── design/                                      # SIS3 sketches + SIS4 architecture plan
+├── screenshots/                                 # app screenshots, light + dark
 ├── gradle/
-│   └── libs.versions.toml                   # library versions
+│   └── libs.versions.toml                       # library versions
 ├── build.gradle.kts
 ├── settings.gradle.kts
-├── AI_USAGE.md                              # how I used AI in this assignment
+├── AI_USAGE.md                                  # how I used AI
 └── README.md
 ```
 
@@ -152,3 +241,5 @@ StudentTaskManager/
 5. Click **Run**.
 
 To check dark mode, switch the phone or emulator to dark theme (Settings → Display → Dark theme).
+
+To see the error state, tap the ⚠ button in the top bar of the list screen, then tap **Retry**.

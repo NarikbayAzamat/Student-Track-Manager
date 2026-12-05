@@ -19,3 +19,38 @@ A second thing I checked: the Android Studio template has `dynamicColor = true` 
 - The `Task` data class, the sample tasks and categories (`SampleData.kt`), and the first version of the `Spacing` object.
 - I read every file and checked that colors only come from `Color.kt`, font sizes only from `Type.kt` and spacing only from `Spacing.kt`.
 - I ran the app in light and dark mode and took the screenshots myself.
+
+---
+
+# SIS 4: MVVM refactor
+
+## Which AI tools did I use, and for what?
+
+- **Claude** (claude.ai): to draw the architecture diagram from my plan, to write the Repository, ViewModels, Routes and unit tests, to update the README and to make the commits.
+- **Android Studio**: Logcat (to check the rotation logs), the Preview panel (to check the 4 states) and the test runner.
+
+## One place where AI put logic in the wrong layer, and how I moved it
+
+In my SIS3 code (which AI wrote), **filtering was inside a composable**. `TaskListScreen` had this line:
+
+```kotlin
+val visibleTasks = if (selectedCategory == ALL) tasks else tasks.filter { it.category == selectedCategory }
+```
+
+The data was in the wrong layer too: the list of tasks was `remember { mutableStateListOf<Task>() }` inside `AppNavigation`, and adding/deleting a task also happened there. So the "waiter" was cooking. Because it lived in `remember`, the added tasks were lost when the phone rotated.
+
+How I moved it:
+- The task list moved to `TaskRepository` (the only place that owns the data).
+- Filtering and search moved to `TaskListViewModel.applyFilters()`. The screen now just shows `uiState.tasks`.
+- Add, delete and "mark completed" moved to `AddTaskViewModel.onSaveClick()` and `TaskDetailViewModel`, which call the repository.
+- I checked it by searching the `ui/screens/*Screen.kt` files for `filter`, `sorted` and `remember`. Now the screens have none of them.
+
+## One case where the AI was wrong
+
+The first version of the architecture diagram had both arrows between the View and the ViewModel pointing up, so it looked like the events and the state went the same way. Labels like "events go up" were also confusing in a picture where the View is on top. I noticed it when I compared the picture with the lecture slide, and fixed it: events arrow goes from the screen to the ViewModel, state arrow goes from the ViewModel to the screen.
+
+## What did I change or write by hand?
+
+- The plan: which screens get a ViewModel, the UiState fields and the events (`design/04-architecture-plan.md`).
+- I ran the app, rotated the emulator and copied the real Logcat output into the README.
+- I tested the error state with the ⚠ button and Retry, and checked that search, filter and the Add Task form survive rotation.
