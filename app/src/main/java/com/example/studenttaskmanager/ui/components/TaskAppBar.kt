@@ -1,6 +1,7 @@
 package com.example.studenttaskmanager.ui.components
 
 import android.content.res.Configuration
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -17,11 +18,13 @@ import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
 
 // Top bar used by every screen.
 // If onBackClick is null (start screen) the back arrow is not shown.
+// actions = icons on the right side of the bar.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskAppBar(
     title: String,
-    onBackClick: (() -> Unit)? = null
+    onBackClick: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {}
 ) {
     TopAppBar(
         title = {
@@ -42,10 +45,12 @@ fun TaskAppBar(
                 }
             }
         },
+        actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer
         )
     )
 }

@@ -1,11 +1,14 @@
 package com.example.studenttaskmanager.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,12 +24,16 @@ import com.example.studenttaskmanager.ui.theme.Spacing
 import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
 
 // Friendly message instead of a blank screen.
-// Used when a filter has no tasks and when a task id is not found.
+// Used for: empty list, task not found, and the error state (with a Retry button).
 @Composable
 fun EmptyState(
     title: String,
     message: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    @DrawableRes imageRes: Int = R.drawable.ic_task,
+    imageDescription: String = "Clipboard with a check mark",
+    actionLabel: String? = null,
+    onActionClick: () -> Unit = {}
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -36,8 +43,8 @@ fun EmptyState(
             .padding(Spacing.large)
     ) {
         Image(
-            painter = painterResource(R.drawable.ic_task),
-            contentDescription = "Clipboard with a check mark",
+            painter = painterResource(imageRes),
+            contentDescription = imageDescription,
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
             modifier = Modifier.size(Spacing.imageSize)
         )
@@ -53,6 +60,15 @@ fun EmptyState(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
+        // The button is only shown when the caller gives a label (e.g. "Retry")
+        if (actionLabel != null) {
+            Button(
+                onClick = onActionClick,
+                modifier = Modifier.heightIn(min = Spacing.touchTarget)
+            ) {
+                Text(text = actionLabel)
+            }
+        }
     }
 }
 
@@ -64,6 +80,22 @@ fun EmptyStatePreview() {
             EmptyState(
                 title = "No tasks here",
                 message = "Tap + to add your first task."
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, name = "With button")
+@Composable
+fun EmptyStateWithButtonPreview() {
+    StudentTaskManagerTheme {
+        Surface {
+            EmptyState(
+                title = "Something went wrong",
+                message = "Could not connect to the server",
+                imageRes = R.drawable.ic_warning,
+                imageDescription = "Warning sign",
+                actionLabel = "Retry"
             )
         }
     }
