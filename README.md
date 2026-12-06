@@ -8,11 +8,12 @@ Built with **Kotlin** and **Jetpack Compose** (Material 3) as a university assig
 
 ## Functionality
 
-- User can see all tasks in a scrollable list (12 sample tasks).
+- The app downloads real tasks from the **[DummyJSON](https://dummyjson.com/todos) REST API** and shows them in a scrollable list.
 - User can search tasks by title or description.
 - User can filter tasks by category with chips (All, Homework, Exam, Reading, Project, Personal).
-- While tasks are "downloading", a loading spinner is shown.
-- If loading fails, an error message with a **Retry** button is shown (test it with the ⚠ button in the top bar).
+- While tasks are downloading, a loading spinner is shown.
+- User can download the tasks again with the **Refresh** button in the top bar.
+- Without internet the app does not crash: it shows "No internet connection" and a **Retry** button. A server error shows a different message.
 - User can open a task to see its full details.
 - User can mark a task as completed with a switch.
 - Completed tasks are crossed out and shown as "Done".
@@ -24,13 +25,13 @@ Built with **Kotlin** and **Jetpack Compose** (Material 3) as a university assig
 - Long task titles are cut with "..." so the layout does not break.
 - The app supports light and dark mode.
 
-> Tasks are kept in memory inside `TaskRepository`, which pretends to be a slow server. Saving them on the phone (database) is planned for the next assignments; only the repository will change.
+> DummyJSON does not really save changes, so added, completed and deleted tasks only change the list on the phone and are reset after **Refresh**. DummyJSON todos have no category or description, so the app picks a category from the todo's `userId`.
 
 ---
 
 ## Screens
 
-*(Screenshots from SIS 3. Since SIS 4 the list screen also has a search field and the ⚠ button in the top bar.)*
+*(Screenshots from SIS 3. Since then the list screen also has a search field and a Refresh button, and the tasks come from the API.)*
 
 | Screen | Light mode | Dark mode |
 |---|---|---|
@@ -70,9 +71,9 @@ The labeled sketches are in the [`design/`](design) folder (they were my first c
 
 ## How it is built
 
-**Navigation.** Navigation Compose connects the 3 screens (`navigation/AppNavigation.kt`). The list screen opens `task_detail/{taskId}`; `TaskDetailViewModel` reads `taskId` from its `SavedStateHandle`.
+**Navigation.** Navigation Compose connects the 3 screens (`presentation/navigation/AppNavigation.kt`). The list screen opens `task_detail/{taskId}`; `TaskDetailViewModel` reads `taskId` from its `SavedStateHandle`.
 
-**Architecture.** MVVM — see the [Architecture](#architecture-mvvm) section below.
+**Architecture.** MVVM with data / domain / presentation layers. See the [Architecture](#architecture) section below.
 
 **Reusable composables** (`ui/components/`):
 
@@ -97,11 +98,63 @@ Every screen and component has a `@Preview`, including dark mode previews.
 
 ---
 
-## Architecture (MVVM)
+## Architecture
+
+### Layers (SIS 5)
+
+```text
+presentation  ──►  domain  ◄──  data
+(screens,          (Task,       (Retrofit, DTOs,
+ ViewModels)        interface)   TaskRepositoryImpl)
+```
+
+| Layer | Package | What is inside | Knows about |
+|---|---|---|---|
+| **domain** | `domain/model`, `domain/repository` | `Task` data class, `categories`, `TaskRepository` interface with `suspend fun getTasks(): List<Task>` | nothing (plain Kotlin, no Retrofit, no Android) |
+| **data** | `data/remote`, `data/repository` | `ApiService`, `RetrofitClient`, `TodoDto`, `TaskRepositoryImpl` | domain + Retrofit |
+| **presentation** | `presentation/...` | screens, Routes, ViewModels, components, theme | domain only (the interface) |
+| **di** | `di/AppContainer.kt` | creates `TaskRepositoryImpl(RetrofitClient.apiService)` | everything, this is where layers are connected |
+
+**How the data gets to the screen**
+
+1. `RetrofitClient` creates Retrofit with base URL `https://dummyjson.com/` and `GsonConverterFactory`, then creates `ApiService`.
+2. `ApiService.getTodos(limit)` sends `GET /todos?limit=20`. The JSON is `{ "todos": [ ... ] }`, so it returns the wrapper `TodosResponse(todos: List<TodoDto>)`.
+3. `TaskRepositoryImpl.getTasks()` calls the API and turns every `TodoDto` into our `Task` with the mapper `TodoDto.toTask()` (`todo` → `title`, `completed` → `isCompleted`).
+4. `TaskListViewModel` (it only knows the `TaskRepository` interface) calls `repository.getTasks()` inside `viewModelScope.launch` and `try`, then sets `TasksState.Success(tasks)`. In `catch` it sets `TasksState.Error(message)`.
+5. `TaskListScreen` shows the state with `when (state)`.
+
+**Loading / Success / Error**
+
+```kotlin
+sealed interface TasksState {
+    data object Loading : TasksState
+    data class Success(val tasks: List<Task>) : TasksState
+    data class Error(val message: String) : TasksState
+}
+```
+
+| State | What the screen shows |
+|---|---|
+| `Loading` (the start state) | `LoadingState` spinner |
+| `Success` with tasks | `LazyColumn` of `TaskCard`s |
+| `Success` with an empty list | `EmptyState` "No tasks found" |
+| `Error` | the message + **Retry** button |
+
+**Error handling** (in `TaskListViewModel.loadTasks()`)
+
+| Exception | When | Message |
+|---|---|---|
+| `IOException` | Wi-Fi off, airplane mode, no internet | "No internet connection. Check your Wi-Fi and press Retry." |
+| `HttpException` | the server answers with an error code | "Server error (code 404). Please try again later." |
+| any other `Exception` | e.g. JSON we could not read | "Something went wrong. Please press Retry." |
+
+**Tested:** I ran the app and saw the list from DummyJSON. Then I turned off Wi-Fi on the emulator and pressed Refresh / Retry: the app showed "No internet connection" with a Retry button and did not crash. After turning Wi-Fi on and pressing Retry, the list came back.
+
+### MVVM (SIS 4)
 
 ![MVVM architecture](design/04-architecture-mvvm.png)
 
-The plan I made before refactoring is in [`design/04-architecture-plan.md`](design/04-architecture-plan.md).
+The plan I made before the SIS 4 refactoring is in [`design/04-architecture-plan.md`](design/04-architecture-plan.md). (The diagram shows the SIS 4 version, when the repository was still a fake server with `delay()`.)
 
 Like a restaurant:
 
@@ -109,42 +162,34 @@ Like a restaurant:
 |---|---|---|
 | **View** | the waiter: shows things, passes orders, never cooks | `TaskListScreen`, `TaskDetailScreen`, `AddTaskScreen` (stateless) + `...Route` composables |
 | **ViewModel** | the chef: takes orders, prepares the state, survives rotation | `TaskListViewModel`, `TaskDetailViewModel`, `AddTaskViewModel` |
-| **Model / Repository** | the fridge: stores the data | `data/TaskRepository.kt` (+ `Task`, `SampleData`) |
+| **Model / Repository** | the fridge: stores the data | `TaskRepository` interface → `TaskRepositoryImpl` (DummyJSON API) |
 
 **Events go up, state comes down.**
 
 - Each screen gets only a `uiState` and lambdas. It does not know a ViewModel exists, so I can preview it in any state (loading, content, empty, error) with a fake `UiState`.
 - Each `...Route` gets its ViewModel with `viewModel(factory = ...)`, collects `uiState` with `collectAsStateWithLifecycle()`, and passes `viewModel::onSomething` as the lambdas.
 - Each ViewModel has a `private val _uiState = MutableStateFlow(...)` and a public read-only `val uiState: StateFlow`. It only changes the state with `_uiState.update { it.copy(...) }`.
-- `TaskRepository` owns the tasks (`tasks: StateFlow<List<Task>>`). `loadTasks()` waits `delay(1500)` like a server and throws `IOException` when `shouldFail = true`.
 
-**TaskListUiState** — `isLoading`, `tasks`, `searchQuery`, `selectedCategory`, `categories`, `errorMessage`
-
-| State | When | What the screen shows |
-|---|---|---|
-| Loading | `isLoading == true` | `LoadingState` spinner |
-| Error | `errorMessage != null` | `EmptyState` with ⚠ and **Retry** |
-| Empty | `tasks.isEmpty()` | `EmptyState` "No tasks found" |
-| Content | otherwise | `LazyColumn` of `TaskCard`s |
+**TaskListUiState** — `tasksState` (Loading / Success / Error), `searchQuery`, `selectedCategory`, `categories`
 
 **Events handled by the ViewModels**
 
-- `TaskListViewModel`: `onSearchChange`, `onCategorySelected`, `onRetry`, `onSimulateErrorClick`
+- `TaskListViewModel`: `onSearchChange`, `onCategorySelected`, `onRetry` (Retry and Refresh buttons)
 - `TaskDetailViewModel`: `onCompletedChange`, `onDeleteClick`
 - `AddTaskViewModel`: `onTitleChange`, `onDescriptionChange`, `onCategorySelected`, `onSaveClick`
 
-All searching and filtering happens in `TaskListViewModel.applyFilters()`, not in a composable.
+All searching and filtering happens in `TaskListViewModel.filterTasks()`, not in a composable.
 
 ### Trace one click: the user taps the "Exam" chip
 
-1. **View.** In `ui/screens/list/TaskListScreen.kt` the chip is a `TagChip` with `onClick = { onCategorySelected(category) }`. The screen only calls the lambda.
-2. **Route.** `ui/screens/list/TaskListRoute.kt` passed `onCategorySelected = viewModel::onCategorySelected`, so the call goes to the ViewModel.
+1. **View.** In `presentation/screens/list/TaskListScreen.kt` the chip is a `TagChip` with `onClick = { onCategorySelected(category) }`. The screen only calls the lambda.
+2. **Route.** `presentation/screens/list/TaskListRoute.kt` passed `onCategorySelected = viewModel::onCategorySelected`, so the call goes to the ViewModel.
 3. **ViewModel.** `TaskListViewModel.onCategorySelected("Exam")`:
    - saves "Exam" in `savedStateHandle["selected_category"]`
    - calls `_uiState.update { it.copy(selectedCategory = "Exam") }`
-   - calls `applyFilters()`, which filters `allTasks` (the list it got from `TaskRepository.tasks`) and updates the state again with `copy(tasks = filtered)`.
+   - calls `refreshListIfLoaded()` → `showFilteredTasks()`, which filters `allTasks` (the list it got from the repository) and updates the state again with `copy(tasksState = TasksState.Success(filtered))`.
 4. **State comes down.** `uiState` is a `StateFlow`, so it sends the new `TaskListUiState`. `collectAsStateWithLifecycle()` in `TaskListRoute` receives it, and Compose recomposes `TaskListScreen`.
-5. **Screen.** The "Exam" chip is now selected (`category == uiState.selectedCategory`) and the `LazyColumn` shows only exam tasks. If the search also matches nothing, `uiState.tasks` is empty and the empty state is shown instead.
+5. **Screen.** The "Exam" chip is now selected (`category == uiState.selectedCategory`) and the `LazyColumn` shows only exam tasks. If nothing matches, the `Success` list is empty and the empty state is shown instead.
 
 ### Proof: rotation
 
@@ -169,10 +214,11 @@ All searching and filtering happens in `TaskListViewModel.applyFilters()`, not i
 
 ### Tests
 
-`app/src/test/.../TaskListViewModelTest.kt` tests `TaskListViewModel` without a phone:
+`app/src/test/.../TaskListViewModelTest.kt` tests `TaskListViewModel` without a phone and without internet. Because the ViewModel only knows the `TaskRepository` interface, the test gives it a `FakeTaskRepository` instead of the real API:
+- the state starts as `Loading`, then becomes `Success`
 - choosing a category shows only tasks of that category
 - search finds tasks by title
-- a failed load shows an error, and `onRetry()` loads the tasks
+- with "no internet" the state is `Error`, and `onRetry()` loads the tasks
 
 Run them in Android Studio: right-click `TaskListViewModelTest` → **Run**.
 
@@ -183,24 +229,36 @@ Run them in Android Studio: right-click `TaskListViewModelTest` → **Run**.
 ```text
 StudentTaskManager/
 ├── app/
-│   ├── build.gradle.kts                         # app module config + dependencies
+│   ├── build.gradle.kts                         # app module config + dependencies (Retrofit, Gson)
 │   └── src/
 │       ├── main/
-│       │   ├── AndroidManifest.xml
+│       │   ├── AndroidManifest.xml              # INTERNET permission
 │       │   ├── java/com/example/studenttaskmanager/
 │       │   │   ├── MainActivity.kt              # entry point + lifecycle logs
-│       │   │   ├── data/                        # MODEL (the fridge)
-│       │   │   │   ├── Task.kt                  # data class Task
-│       │   │   │   ├── SampleData.kt            # 12 sample tasks + categories
-│       │   │   │   └── TaskRepository.kt        # owns the tasks, delay() + simulated error
-│       │   │   ├── navigation/
-│       │   │   │   └── AppNavigation.kt         # NavHost + routes, connects the Routes
-│       │   │   └── ui/
-│       │   │       ├── screens/                 # VIEW + VIEWMODEL, one folder per screen
+│       │   │   ├── di/
+│       │   │   │   └── AppContainer.kt          # creates TaskRepositoryImpl for the ViewModels
+│       │   │   ├── domain/                      # plain Kotlin, no Retrofit, no Android
+│       │   │   │   ├── model/
+│       │   │   │   │   ├── Task.kt              # data class Task
+│       │   │   │   │   └── Categories.kt        # list of categories
+│       │   │   │   └── repository/
+│       │   │   │       └── TaskRepository.kt    # interface: suspend fun getTasks(): List<Task>
+│       │   │   ├── data/
+│       │   │   │   ├── remote/                  # talks to the API
+│       │   │   │   │   ├── ApiService.kt        # @GET("todos")
+│       │   │   │   │   ├── RetrofitClient.kt    # Retrofit + base URL
+│       │   │   │   │   └── TodoDto.kt           # JSON classes (TodosResponse, TodoDto)
+│       │   │   │   └── repository/
+│       │   │   │       └── TaskRepositoryImpl.kt # calls the API, TodoDto -> Task
+│       │   │   └── presentation/
+│       │   │       ├── PreviewData.kt           # fake tasks for @Preview and tests
+│       │   │       ├── navigation/
+│       │   │       │   └── AppNavigation.kt     # NavHost + routes
+│       │   │       ├── screens/                 # one folder per screen
 │       │   │       │   ├── list/
-│       │   │       │   │   ├── TaskListScreen.kt      # stateless screen + 4 state previews
+│       │   │       │   │   ├── TaskListScreen.kt      # when (state): Loading / Success / Error
 │       │   │       │   │   ├── TaskListRoute.kt       # ViewModel -> screen
-│       │   │       │   │   └── TaskListViewModel.kt   # TaskListUiState + events
+│       │   │       │   │   └── TaskListViewModel.kt   # TasksState + error handling
 │       │   │       │   ├── detail/
 │       │   │       │   │   ├── TaskDetailScreen.kt
 │       │   │       │   │   ├── TaskDetailRoute.kt
@@ -224,12 +282,13 @@ StudentTaskManager/
 │       │   │           ├── Theme.kt             # light + dark color schemes
 │       │   │           └── Type.kt              # text styles
 │       │   └── res/
-│       │       ├── drawable/                    # ic_task, ic_add, ic_arrow_back, ic_warning
+│       │       ├── drawable/                    # ic_task, ic_add, ic_arrow_back, ic_warning, ic_refresh
 │       │       ├── mipmap-*/                    # launcher icons
 │       │       ├── values/                      # strings.xml, themes.xml
 │       │       ├── values-night/                # themes.xml for dark mode
 │       │       └── xml/                         # backup rules
 │       └── test/java/com/example/studenttaskmanager/
+│           ├── FakeTaskRepository.kt            # fake data for tests, no internet
 │           └── TaskListViewModelTest.kt         # unit tests for the ViewModel
 ├── design/                                      # SIS3 sketches + SIS4 architecture plan
 ├── screenshots/                                 # app screenshots, light + dark
@@ -253,4 +312,4 @@ StudentTaskManager/
 
 To check dark mode, switch the phone or emulator to dark theme (Settings → Display → Dark theme).
 
-To see the error state, tap the ⚠ button in the top bar of the list screen, then tap **Retry**.
+The app needs internet. To see the error state, turn off Wi-Fi (or turn on airplane mode) and tap **Refresh** in the top bar, then turn Wi-Fi on and tap **Retry**.

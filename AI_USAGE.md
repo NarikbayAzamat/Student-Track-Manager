@@ -54,3 +54,24 @@ The first version of the architecture diagram had both arrows between the View a
 - The plan: which screens get a ViewModel, the UiState fields and the events (`design/04-architecture-plan.md`).
 - I ran the app, rotated the emulator and copied the real Logcat output into the README.
 - I tested the error state with the ⚠ button and Retry, and checked that search, filter and the Add Task form survive rotation.
+
+---
+
+# SIS 5: REST API (Retrofit)
+
+## Which AI tools did I use, and for what?
+
+- **Claude**: to choose the API (DummyJSON `/todos`), to write the Retrofit classes, `TaskRepositoryImpl`, the domain interface, the Loading / Success / Error state, the fake repository for tests, and to update the README.
+- **Android Studio**: Gradle sync, running the app, Logcat (to see the `IOException` when Wi-Fi was off) and the test runner.
+
+## Things I had to check myself
+
+- **The JSON is wrapped in an object.** DummyJSON returns `{ "todos": [...], "total": 254 }`, not a plain list, so `ApiService` must return `TodosResponse`, not `List<TodoDto>`. I opened `https://dummyjson.com/todos` in the browser and compared the keys (`id`, `todo`, `completed`, `userId`) with `TodoDto`.
+- **The API does not fit my app 100%.** DummyJSON todos have no description and no category, but my app has category chips. The AI picked the category from `userId`. This is not real data, so I wrote it in the README instead of hiding it.
+- **`catch (e: Exception)` also catches `CancellationException`.** When the user presses Retry, the old request is cancelled. Without `catch (e: CancellationException) { throw e }` the old request would show an Error after the new one already started.
+- **The old SIS 4 "⚠ simulate error" button** was test code inside the real UI. Now I test errors the real way (Wi-Fi off), so I replaced it with a Refresh button.
+
+## What did I change or write by hand?
+
+- I tested the app with Wi-Fi on and off on the emulator and checked that it does not crash.
+- I ran the unit tests in Android Studio.
