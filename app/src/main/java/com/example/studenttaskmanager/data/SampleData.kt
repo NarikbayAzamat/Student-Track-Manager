@@ -1,8 +1,6 @@
 package com.example.studenttaskmanager.data
 
-// Categories shown as filter chips. "Project" has no sample tasks on purpose,
-// so you can see the empty state by selecting it.
-val categories = listOf("Homework", "Exam", "Reading", "Project", "Personal")
+import com.example.studenttaskmanager.domain.model.Task
 
 val sampleTasks = listOf(
     Task(1, "Complete Android Assignment", "Build the Student Task Manager screens with Jetpack Compose.", "Homework", false),

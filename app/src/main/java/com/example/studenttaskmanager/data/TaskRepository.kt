@@ -1,5 +1,6 @@
 package com.example.studenttaskmanager.data
 
+import com.example.studenttaskmanager.domain.model.Task
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
