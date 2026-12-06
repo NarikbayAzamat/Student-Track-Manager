@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.screens.list
+package com.example.studenttaskmanager.presentation.screens.list
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -23,14 +23,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.studenttaskmanager.R
 import com.example.studenttaskmanager.data.sampleTasks
-import com.example.studenttaskmanager.ui.components.EmptyState
-import com.example.studenttaskmanager.ui.components.LoadingState
-import com.example.studenttaskmanager.ui.components.SectionHeader
-import com.example.studenttaskmanager.ui.components.TagChip
-import com.example.studenttaskmanager.ui.components.TaskAppBar
-import com.example.studenttaskmanager.ui.components.TaskCard
-import com.example.studenttaskmanager.ui.theme.Spacing
-import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
+import com.example.studenttaskmanager.presentation.components.EmptyState
+import com.example.studenttaskmanager.presentation.components.LoadingState
+import com.example.studenttaskmanager.presentation.components.SectionHeader
+import com.example.studenttaskmanager.presentation.components.TagChip
+import com.example.studenttaskmanager.presentation.components.TaskAppBar
+import com.example.studenttaskmanager.presentation.components.TaskCard
+import com.example.studenttaskmanager.presentation.theme.Spacing
+import com.example.studenttaskmanager.presentation.theme.StudentTaskManagerTheme
 
 // Stateless start screen: it only gets the UiState and lambdas.
 // It does not know that TaskListViewModel exists, so it can be previewed in every state.

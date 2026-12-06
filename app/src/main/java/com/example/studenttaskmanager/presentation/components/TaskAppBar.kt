@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.components
+package com.example.studenttaskmanager.presentation.components
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.RowScope
@@ -14,7 +14,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.studenttaskmanager.R
-import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
+import com.example.studenttaskmanager.presentation.theme.StudentTaskManagerTheme
 
 // Top bar used by every screen.
 // If onBackClick is null (start screen) the back arrow is not shown.

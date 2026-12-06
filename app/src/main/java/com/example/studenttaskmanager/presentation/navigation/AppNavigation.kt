@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.navigation
+package com.example.studenttaskmanager.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
@@ -6,10 +6,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.studenttaskmanager.ui.screens.add.AddTaskRoute
-import com.example.studenttaskmanager.ui.screens.detail.TaskDetailRoute
-import com.example.studenttaskmanager.ui.screens.detail.TaskDetailViewModel
-import com.example.studenttaskmanager.ui.screens.list.TaskListRoute
+import com.example.studenttaskmanager.presentation.screens.add.AddTaskRoute
+import com.example.studenttaskmanager.presentation.screens.detail.TaskDetailRoute
+import com.example.studenttaskmanager.presentation.screens.detail.TaskDetailViewModel
+import com.example.studenttaskmanager.presentation.screens.list.TaskListRoute
 
 // Names of the screens (routes)
 object Routes {

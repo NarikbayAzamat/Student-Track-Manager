@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.screens.add
+package com.example.studenttaskmanager.presentation.screens.add
 
 import android.util.Log
 import androidx.lifecycle.ViewModel

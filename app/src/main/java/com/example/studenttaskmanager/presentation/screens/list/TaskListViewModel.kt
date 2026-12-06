@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.screens.list
+package com.example.studenttaskmanager.presentation.screens.list
 
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle

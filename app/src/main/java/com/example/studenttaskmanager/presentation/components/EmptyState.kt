@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.components
+package com.example.studenttaskmanager.presentation.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -20,8 +20,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.studenttaskmanager.R
-import com.example.studenttaskmanager.ui.theme.Spacing
-import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
+import com.example.studenttaskmanager.presentation.theme.Spacing
+import com.example.studenttaskmanager.presentation.theme.StudentTaskManagerTheme
 
 // Friendly message instead of a blank screen.
 // Used for: empty list, task not found, and the error state (with a Retry button).

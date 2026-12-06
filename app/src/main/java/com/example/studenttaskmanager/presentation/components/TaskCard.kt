@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.components
+package com.example.studenttaskmanager.presentation.components
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -19,8 +19,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.studenttaskmanager.data.Task
 import com.example.studenttaskmanager.data.sampleTasks
-import com.example.studenttaskmanager.ui.theme.Spacing
-import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
+import com.example.studenttaskmanager.presentation.theme.Spacing
+import com.example.studenttaskmanager.presentation.theme.StudentTaskManagerTheme
 
 // One task in the list: Card -> Row -> (CategoryAvatar + Column with 2 Texts)
 @Composable

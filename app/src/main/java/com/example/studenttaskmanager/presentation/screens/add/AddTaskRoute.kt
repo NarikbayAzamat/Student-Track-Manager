@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.screens.add
+package com.example.studenttaskmanager.presentation.screens.add
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

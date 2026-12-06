@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.components
+package com.example.studenttaskmanager.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -9,8 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.studenttaskmanager.ui.theme.Spacing
-import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
+import com.example.studenttaskmanager.presentation.theme.Spacing
+import com.example.studenttaskmanager.presentation.theme.StudentTaskManagerTheme
 
 // Small label that is NOT clickable (category and status on the detail screen).
 @Composable

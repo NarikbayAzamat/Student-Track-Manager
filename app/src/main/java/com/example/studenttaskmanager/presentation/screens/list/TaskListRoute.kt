@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.screens.list
+package com.example.studenttaskmanager.presentation.screens.list
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

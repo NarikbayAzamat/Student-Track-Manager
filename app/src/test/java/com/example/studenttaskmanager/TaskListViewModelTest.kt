@@ -2,7 +2,7 @@ package com.example.studenttaskmanager
 
 import androidx.lifecycle.SavedStateHandle
 import com.example.studenttaskmanager.data.TaskRepository
-import com.example.studenttaskmanager.ui.screens.list.TaskListViewModel
+import com.example.studenttaskmanager.presentation.screens.list.TaskListViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

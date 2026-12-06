@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.screens.add
+package com.example.studenttaskmanager.presentation.screens.add
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
@@ -22,11 +22,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.studenttaskmanager.ui.components.SectionHeader
-import com.example.studenttaskmanager.ui.components.TagChip
-import com.example.studenttaskmanager.ui.components.TaskAppBar
-import com.example.studenttaskmanager.ui.theme.Spacing
-import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
+import com.example.studenttaskmanager.presentation.components.SectionHeader
+import com.example.studenttaskmanager.presentation.components.TagChip
+import com.example.studenttaskmanager.presentation.components.TaskAppBar
+import com.example.studenttaskmanager.presentation.theme.Spacing
+import com.example.studenttaskmanager.presentation.theme.StudentTaskManagerTheme
 
 // Stateless form screen: it gets AddTaskUiState and lambdas, it does not know the ViewModel.
 // Scaffold -> TopAppBar with back + Column(labels, text fields,

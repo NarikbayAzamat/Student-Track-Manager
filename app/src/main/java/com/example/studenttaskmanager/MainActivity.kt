@@ -5,8 +5,8 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.example.studenttaskmanager.navigation.AppNavigation
-import com.example.studenttaskmanager.ui.theme.StudentTaskManagerTheme
+import com.example.studenttaskmanager.presentation.navigation.AppNavigation
+import com.example.studenttaskmanager.presentation.theme.StudentTaskManagerTheme
 
 // Logs every lifecycle step, to see in Logcat what happens on rotation.
 // Filter Logcat by "MainActivity|ViewModel" to see these lines together with the ViewModel logs.

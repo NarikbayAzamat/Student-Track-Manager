@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.ui.theme
+package com.example.studenttaskmanager.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 
