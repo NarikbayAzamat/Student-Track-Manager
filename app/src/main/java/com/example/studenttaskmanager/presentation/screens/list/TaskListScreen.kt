@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.studenttaskmanager.R
-import com.example.studenttaskmanager.data.sampleTasks
+import com.example.studenttaskmanager.presentation.sampleTasks
 import com.example.studenttaskmanager.presentation.components.EmptyState
 import com.example.studenttaskmanager.presentation.components.LoadingState
 import com.example.studenttaskmanager.presentation.components.SectionHeader
@@ -41,7 +41,6 @@ fun TaskListScreen(
     onSearchChange: (String) -> Unit,
     onCategorySelected: (String) -> Unit,
     onRetry: () -> Unit,
-    onSimulateErrorClick: () -> Unit,
     onTaskClick: (Int) -> Unit,
     onAddClick: () -> Unit
 ) {
@@ -50,11 +49,11 @@ fun TaskListScreen(
             TaskAppBar(
                 title = "Student Task Manager",
                 actions = {
-                    // Test button: makes the next "server" request fail
-                    IconButton(onClick = onSimulateErrorClick) {
+                    // Download the tasks from the API again
+                    IconButton(onClick = onRetry) {
                         Icon(
-                            painter = painterResource(R.drawable.ic_warning),
-                            contentDescription = "Simulate server error"
+                            painter = painterResource(R.drawable.ic_refresh),
+                            contentDescription = "Refresh tasks"
                         )
                     }
                 }
@@ -101,44 +100,46 @@ fun TaskListScreen(
                 }
             }
 
-            // The screen only decides WHICH of the 4 states to draw.
-            // All the data (filtered tasks, error text) is already prepared by the ViewModel.
-            when {
-                uiState.isLoading -> LoadingState(text = "Loading tasks...")
+            // One branch for each state from the ViewModel.
+            // The data (filtered tasks, error text) is already prepared by the ViewModel.
+            when (val state = uiState.tasksState) {
+                is TasksState.Loading -> LoadingState(text = "Loading tasks...")
 
-                uiState.errorMessage != null -> EmptyState(
+                is TasksState.Error -> EmptyState(
                     title = "Something went wrong",
-                    message = uiState.errorMessage,
+                    message = state.message,
                     imageRes = R.drawable.ic_warning,
                     imageDescription = "Warning sign",
                     actionLabel = "Retry",
                     onActionClick = onRetry
                 )
 
-                uiState.tasks.isEmpty() -> EmptyState(
-                    title = "No tasks found",
-                    message = "Try another search or category, or tap + to add a task."
-                )
-
-                else -> {
-                    SectionHeader(
-                        text = "Your tasks (${uiState.tasks.size})",
-                        modifier = Modifier.padding(horizontal = Spacing.medium)
-                    )
-                    LazyColumn(
-                        contentPadding = PaddingValues(
-                            start = Spacing.medium,
-                            end = Spacing.medium,
-                            top = Spacing.small,
-                            bottom = Spacing.fabSpace
-                        ),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.small)
-                    ) {
-                        items(uiState.tasks, key = { it.id }) { task ->
-                            TaskCard(
-                                task = task,
-                                onClick = { onTaskClick(task.id) }
-                            )
+                is TasksState.Success -> {
+                    if (state.tasks.isEmpty()) {
+                        EmptyState(
+                            title = "No tasks found",
+                            message = "Try another search or category, or tap + to add a task."
+                        )
+                    } else {
+                        SectionHeader(
+                            text = "Your tasks (${state.tasks.size})",
+                            modifier = Modifier.padding(horizontal = Spacing.medium)
+                        )
+                        LazyColumn(
+                            contentPadding = PaddingValues(
+                                start = Spacing.medium,
+                                end = Spacing.medium,
+                                top = Spacing.small,
+                                bottom = Spacing.fabSpace
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.small)
+                        ) {
+                            items(state.tasks, key = { it.id }) { task ->
+                                TaskCard(
+                                    task = task,
+                                    onClick = { onTaskClick(task.id) }
+                                )
+                            }
                         }
                     }
                 }
@@ -157,7 +158,6 @@ private fun TaskListScreenForPreview(uiState: TaskListUiState) {
             onSearchChange = {},
             onCategorySelected = {},
             onRetry = {},
-            onSimulateErrorClick = {},
             onTaskClick = {},
             onAddClick = {}
         )
@@ -167,20 +167,20 @@ private fun TaskListScreenForPreview(uiState: TaskListUiState) {
 @Preview(showBackground = true, name = "1. Loading")
 @Composable
 fun TaskListLoadingPreview() {
-    TaskListScreenForPreview(TaskListUiState(isLoading = true))
+    TaskListScreenForPreview(TaskListUiState(tasksState = TasksState.Loading))
 }
 
 @Preview(showBackground = true, name = "2. Content")
 @Composable
 fun TaskListContentPreview() {
-    TaskListScreenForPreview(TaskListUiState(isLoading = false, tasks = sampleTasks))
+    TaskListScreenForPreview(TaskListUiState(tasksState = TasksState.Success(sampleTasks)))
 }
 
 @Preview(showBackground = true, name = "3. Empty")
 @Composable
 fun TaskListEmptyPreview() {
     TaskListScreenForPreview(
-        TaskListUiState(isLoading = false, tasks = emptyList(), selectedCategory = "Project")
+        TaskListUiState(tasksState = TasksState.Success(emptyList()), selectedCategory = "Project")
     )
 }
 
@@ -188,12 +188,14 @@ fun TaskListEmptyPreview() {
 @Composable
 fun TaskListErrorPreview() {
     TaskListScreenForPreview(
-        TaskListUiState(isLoading = false, errorMessage = "Could not connect to the server")
+        TaskListUiState(
+            tasksState = TasksState.Error("No internet connection. Check your Wi-Fi and press Retry.")
+        )
     )
 }
 
 @Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES, name = "Content dark")
 @Composable
 fun TaskListContentDarkPreview() {
-    TaskListScreenForPreview(TaskListUiState(isLoading = false, tasks = sampleTasks))
+    TaskListScreenForPreview(TaskListUiState(tasksState = TasksState.Success(sampleTasks)))
 }

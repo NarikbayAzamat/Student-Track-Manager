@@ -6,7 +6,8 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.studenttaskmanager.data.TaskRepository
+import com.example.studenttaskmanager.di.AppContainer
+import com.example.studenttaskmanager.domain.repository.TaskRepository
 import com.example.studenttaskmanager.domain.model.categories as taskCategories
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -75,7 +76,7 @@ class AddTaskViewModel(
 
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                AddTaskViewModel(repository = TaskRepository.instance)
+                AddTaskViewModel(repository = AppContainer.taskRepository)
             }
         }
     }

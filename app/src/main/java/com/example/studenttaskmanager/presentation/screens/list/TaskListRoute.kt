@@ -20,7 +20,6 @@ fun TaskListRoute(
         onSearchChange = viewModel::onSearchChange,
         onCategorySelected = viewModel::onCategorySelected,
         onRetry = viewModel::onRetry,
-        onSimulateErrorClick = viewModel::onSimulateErrorClick,
         onTaskClick = onTaskClick,
         onAddClick = onAddClick
     )

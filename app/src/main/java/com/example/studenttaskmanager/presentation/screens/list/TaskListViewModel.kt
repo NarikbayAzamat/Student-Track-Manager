@@ -8,44 +8,49 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.studenttaskmanager.di.AppContainer
 import com.example.studenttaskmanager.domain.model.Task
-import com.example.studenttaskmanager.data.TaskRepository
 import com.example.studenttaskmanager.domain.model.categories as taskCategories
+import com.example.studenttaskmanager.domain.repository.TaskRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 import java.io.IOException
 
 const val ALL_CATEGORIES = "All"
 
-// The "order board" of the list screen. Only val properties: to change it we make a copy().
+// The 3 states of loading data from the API. A sealed interface means
+// the list can only be in ONE of these states at a time.
+sealed interface TasksState {
+    data object Loading : TasksState
+    data class Success(val tasks: List<Task>) : TasksState  // tasks after search + filter
+    data class Error(val message: String) : TasksState
+}
+
+// The "order board" of the list screen
 data class TaskListUiState(
-    val isLoading: Boolean = true,
-    val tasks: List<Task> = emptyList(),          // tasks after search + filter
+    val tasksState: TasksState = TasksState.Loading,   // starts as Loading
     val searchQuery: String = "",
     val selectedCategory: String = ALL_CATEGORIES,
-    val categories: List<String> = listOf(ALL_CATEGORIES) + taskCategories,
-    val errorMessage: String? = null
+    val categories: List<String> = listOf(ALL_CATEGORIES) + taskCategories
 )
 
-// The "chef" of the list screen: takes events, prepares TaskListUiState.
 class TaskListViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val repository: TaskRepository
+    private val repository: TaskRepository   // the interface, not TaskRepositoryImpl
 ) : ViewModel() {
 
-    // private = only this ViewModel can change the state
     private val _uiState = MutableStateFlow(
         TaskListUiState(
-            // Read search + filter back after the app was killed in the background
             searchQuery = savedStateHandle[KEY_SEARCH] ?: "",
             selectedCategory = savedStateHandle[KEY_CATEGORY] ?: ALL_CATEGORIES
         )
     )
-    // public + read-only = the screen can only watch it
     val uiState: StateFlow<TaskListUiState> = _uiState.asStateFlow()
 
     // All tasks from the repository, before search and filter
@@ -62,61 +67,81 @@ class TaskListViewModel(
     fun onSearchChange(text: String) {
         savedStateHandle[KEY_SEARCH] = text
         _uiState.update { it.copy(searchQuery = text) }
-        applyFilters()
+        refreshListIfLoaded()
     }
 
     fun onCategorySelected(category: String) {
         savedStateHandle[KEY_CATEGORY] = category
         _uiState.update { it.copy(selectedCategory = category) }
-        applyFilters()
+        refreshListIfLoaded()
     }
 
+    // Retry button (error state) and Refresh button (top bar): download again
     fun onRetry() {
         loadTasks()
     }
 
-    // For testing and for the defense: the next load fails, then shows the error state
-    fun onSimulateErrorClick() {
-        repository.shouldFail = true
-        loadTasks()
-    }
-
-    // ---------- Logic ----------
+    // ---------- Loading from the API ----------
 
     private fun loadTasks() {
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(tasksState = TasksState.Loading) }
             try {
-                repository.loadTasks()
-                // After the first load, keep watching the repository.
-                // If a task is added, completed or deleted, the list updates by itself.
+                repository.getTasks()   // network request, may throw
+                // After the download, keep watching the repository:
+                // if a task is added, completed or deleted, the list updates by itself.
                 repository.tasks.collect { tasks ->
                     allTasks = tasks
-                    _uiState.update { it.copy(isLoading = false) }
-                    applyFilters()
+                    showFilteredTasks()
                 }
             } catch (e: IOException) {
-                _uiState.update {
-                    it.copy(isLoading = false, errorMessage = e.message ?: "Something went wrong")
-                }
+                // No internet, Wi-Fi off, airplane mode, server not reachable
+                Log.e(TAG, "No internet", e)
+                showError("No internet connection. Check your Wi-Fi and press Retry.")
+            } catch (e: HttpException) {
+                // The server answered with an error code (404, 500, ...)
+                Log.e(TAG, "Server error", e)
+                showError("Server error (code ${e.code()}). Please try again later.")
+            } catch (e: CancellationException) {
+                throw e  // the job was cancelled on purpose (new Retry), not an error
+            } catch (e: Exception) {
+                // Anything else (for example JSON that we could not read): no crash
+                Log.e(TAG, "Unknown error", e)
+                showError("Something went wrong. Please press Retry.")
             }
         }
     }
 
+    private fun showError(message: String) {
+        _uiState.update { it.copy(tasksState = TasksState.Error(message)) }
+    }
+
     // Search and filter happen here, not in the composable
-    private fun applyFilters() {
-        val state = _uiState.value
-        val query = state.searchQuery.trim()
-        val filtered = allTasks.filter { task ->
-            val matchesCategory = state.selectedCategory == ALL_CATEGORIES ||
-                task.category == state.selectedCategory
+    private fun showFilteredTasks() {
+        _uiState.update { state ->
+            state.copy(
+                tasksState = TasksState.Success(
+                    filterTasks(allTasks, state.searchQuery, state.selectedCategory)
+                )
+            )
+        }
+    }
+
+    // While Loading or Error there is no list to filter yet
+    private fun refreshListIfLoaded() {
+        if (_uiState.value.tasksState is TasksState.Success) showFilteredTasks()
+    }
+
+    private fun filterTasks(tasks: List<Task>, searchQuery: String, category: String): List<Task> {
+        val query = searchQuery.trim()
+        return tasks.filter { task ->
+            val matchesCategory = category == ALL_CATEGORIES || task.category == category
             val matchesSearch = query.isEmpty() ||
                 task.title.contains(query, ignoreCase = true) ||
                 task.description.contains(query, ignoreCase = true)
             matchesCategory && matchesSearch
         }
-        _uiState.update { it.copy(tasks = filtered) }
     }
 
     override fun onCleared() {
@@ -129,12 +154,11 @@ class TaskListViewModel(
         private const val KEY_SEARCH = "search_query"
         private const val KEY_CATEGORY = "selected_category"
 
-        // Tells Android how to create this ViewModel (it needs a SavedStateHandle and the repository)
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 TaskListViewModel(
                     savedStateHandle = createSavedStateHandle(),
-                    repository = TaskRepository.instance
+                    repository = AppContainer.taskRepository
                 )
             }
         }

@@ -1,6 +1,8 @@
-package com.example.studenttaskmanager.data
+package com.example.studenttaskmanager.presentation
 
 import com.example.studenttaskmanager.domain.model.Task
+
+// Fake tasks, only for @Preview and tests. The real tasks come from the API.
 
 val sampleTasks = listOf(
     Task(1, "Complete Android Assignment", "Build the Student Task Manager screens with Jetpack Compose.", "Homework", false),

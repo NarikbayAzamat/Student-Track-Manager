@@ -22,7 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.studenttaskmanager.data.sampleTasks
+import com.example.studenttaskmanager.presentation.sampleTasks
 import com.example.studenttaskmanager.presentation.components.EmptyState
 import com.example.studenttaskmanager.presentation.components.InfoBadge
 import com.example.studenttaskmanager.presentation.components.LoadingState

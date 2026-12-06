@@ -9,7 +9,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.studenttaskmanager.domain.model.Task
-import com.example.studenttaskmanager.data.TaskRepository
+import com.example.studenttaskmanager.di.AppContainer
+import com.example.studenttaskmanager.domain.repository.TaskRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,7 +66,7 @@ class TaskDetailViewModel(
             initializer {
                 TaskDetailViewModel(
                     savedStateHandle = createSavedStateHandle(),
-                    repository = TaskRepository.instance
+                    repository = AppContainer.taskRepository
                 )
             }
         }
