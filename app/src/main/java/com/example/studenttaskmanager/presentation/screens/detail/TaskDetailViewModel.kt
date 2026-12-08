@@ -1,7 +1,6 @@
 package com.example.studenttaskmanager.presentation.screens.detail
 
 import android.util.Log
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studenttaskmanager.domain.model.Task
@@ -18,13 +17,11 @@ data class TaskDetailUiState(
     val isDeleted: Boolean = false // true -> the screen goes back
 )
 
+// taskId comes from the screen through Koin: koinViewModel { parametersOf(taskId) }
 class TaskDetailViewModel(
-    savedStateHandle: SavedStateHandle,
+    private val taskId: Int,
     private val repository: TaskRepository
 ) : ViewModel() {
-
-    // Navigation puts the route argument "taskId" into the SavedStateHandle
-    private val taskId: Int = checkNotNull(savedStateHandle[TASK_ID_ARG])
 
     private val _uiState = MutableStateFlow(TaskDetailUiState())
     val uiState: StateFlow<TaskDetailUiState> = _uiState.asStateFlow()

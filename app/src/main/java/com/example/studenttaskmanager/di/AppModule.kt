@@ -19,6 +19,7 @@ val appModule = module {
     // ViewModels must use viewModel { }: then they survive rotation
     // and are cleared when their screen is closed.
     viewModel { TaskListViewModel(get(), get()) }       // SavedStateHandle + TaskRepository
-    viewModel { TaskDetailViewModel(get(), get()) }     // SavedStateHandle + TaskRepository
+    // (taskId: Int) is a parameter that the screen passes with parametersOf(taskId)
+    viewModel { (taskId: Int) -> TaskDetailViewModel(taskId, get()) }
     viewModel { AddTaskViewModel(get()) }               // TaskRepository
 }
