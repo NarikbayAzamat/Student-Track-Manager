@@ -2,11 +2,7 @@ package com.example.studenttaskmanager.presentation.screens.add
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.studenttaskmanager.di.AppContainer
 import com.example.studenttaskmanager.domain.repository.TaskRepository
 import com.example.studenttaskmanager.domain.model.categories as taskCategories
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,11 +69,5 @@ class AddTaskViewModel(
 
     companion object {
         private const val TAG = "AddTaskViewModel"
-
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                AddTaskViewModel(repository = AppContainer.taskRepository)
-            }
-        }
     }
 }

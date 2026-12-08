@@ -4,7 +4,7 @@ import retrofit2.http.GET
 import retrofit2.http.Query
 
 // The requests our app can send to DummyJSON.
-// Retrofit writes the code of this interface for us.
+// Retrofit writes the code of this interface for us (see di/NetworkModule.kt).
 interface ApiService {
 
     // GET https://dummyjson.com/todos?limit=20

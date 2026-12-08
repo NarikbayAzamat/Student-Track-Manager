@@ -3,13 +3,8 @@ package com.example.studenttaskmanager.presentation.screens.detail
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.studenttaskmanager.domain.model.Task
-import com.example.studenttaskmanager.di.AppContainer
 import com.example.studenttaskmanager.domain.repository.TaskRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,14 +56,5 @@ class TaskDetailViewModel(
     companion object {
         private const val TAG = "TaskDetailViewModel"
         const val TASK_ID_ARG = "taskId"
-
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                TaskDetailViewModel(
-                    savedStateHandle = createSavedStateHandle(),
-                    repository = AppContainer.taskRepository
-                )
-            }
-        }
     }
 }
