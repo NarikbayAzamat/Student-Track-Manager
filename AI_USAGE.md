@@ -75,3 +75,24 @@ The first version of the architecture diagram had both arrows between the View a
 
 - I tested the app with Wi-Fi on and off on the emulator and checked that it does not crash.
 - I ran the unit tests in Android Studio.
+
+---
+
+# SIS 6: Dependency Injection with Koin
+
+## Which AI tools did I use, and for what?
+
+- **Claude**: to move all object building into Koin modules (`di/NetworkModule.kt`, `di/AppModule.kt`), write the `StudentTaskApp` Application class, replace the ViewModel factories with `koinViewModel()`, do both bonus tasks (`parametersOf` and the Koin test), update the README and open the `sis6-koin` pull request.
+- **Android Studio**: Gradle sync, running the app and the unit tests, Logcat (Koin and OkHttp logs).
+
+## Things I had to check myself
+
+- **The repository must be registered as the interface.** `single { TaskRepositoryImpl(get()) }` would only register the Impl type, and the ViewModels ask for `TaskRepository`, so the app would crash with "No definition found". It must be `single<TaskRepository> { ... }`.
+- **ViewModels must be `viewModel { }`, not `single` or `factory`.** With `single` the same ViewModel would be reused for every task detail screen, and with `factory` it would be recreated on rotation.
+- **`SavedStateHandle` still works.** `TaskListViewModel` needs it for the search and filter. Koin gives it with `get()` inside `viewModel { }`, so I did not have to change the ViewModel.
+- **`verify()` needs to know about types from other modules.** `appModule` uses `ApiService`, which is declared in `networkModule`, so the test lists it in `extraTypes`.
+
+## What did I change or write by hand?
+
+- I ran the app on the branch and checked that Loading, Success and Error (Wi-Fi off) still work exactly as in SIS 5.
+- I ran the unit tests, including the new Koin test.

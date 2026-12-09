@@ -4,12 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun TaskDetailRoute(
+    taskId: Int,
     onBackClick: () -> Unit,
-    viewModel: TaskDetailViewModel = viewModel(factory = TaskDetailViewModel.Factory)
+    // Koin creates the ViewModel and passes taskId as its first constructor parameter
+    viewModel: TaskDetailViewModel = koinViewModel { parametersOf(taskId) }
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

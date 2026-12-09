@@ -71,9 +71,9 @@ The labeled sketches are in the [`design/`](design) folder (they were my first c
 
 ## How it is built
 
-**Navigation.** Navigation Compose connects the 3 screens (`presentation/navigation/AppNavigation.kt`). The list screen opens `task_detail/{taskId}`; `TaskDetailViewModel` reads `taskId` from its `SavedStateHandle`.
+**Navigation.** Navigation Compose connects the 3 screens (`presentation/navigation/AppNavigation.kt`). The list screen opens `task_detail/{taskId}`; `AppNavigation` reads `taskId` and Koin passes it to `TaskDetailViewModel` with `parametersOf(taskId)`.
 
-**Architecture.** MVVM with data / domain / presentation layers. See the [Architecture](#architecture) section below.
+**Architecture.** MVVM with data / domain / presentation layers, connected with Koin dependency injection. See the [Architecture](#architecture) section below.
 
 **Reusable composables** (`ui/components/`):
 
@@ -111,13 +111,13 @@ presentation  ──►  domain  ◄──  data
 | Layer | Package | What is inside | Knows about |
 |---|---|---|---|
 | **domain** | `domain/model`, `domain/repository` | `Task` data class, `categories`, `TaskRepository` interface with `suspend fun getTasks(): List<Task>` | nothing (plain Kotlin, no Retrofit, no Android) |
-| **data** | `data/remote`, `data/repository` | `ApiService`, `RetrofitClient`, `TodoDto`, `TaskRepositoryImpl` | domain + Retrofit |
+| **data** | `data/remote`, `data/repository` | `ApiService`, `TodoDto`, `TaskRepositoryImpl` | domain + Retrofit |
 | **presentation** | `presentation/...` | screens, Routes, ViewModels, components, theme | domain only (the interface) |
-| **di** | `di/AppContainer.kt` | creates `TaskRepositoryImpl(RetrofitClient.apiService)` | everything, this is where layers are connected |
+| **di** | `di/NetworkModule.kt`, `di/AppModule.kt` | Koin modules: build OkHttp, Retrofit, the API, the repository and the ViewModels | everything, this is where layers are connected |
 
 **How the data gets to the screen**
 
-1. `RetrofitClient` creates Retrofit with base URL `https://dummyjson.com/` and `GsonConverterFactory`, then creates `ApiService`.
+1. Koin (`di/NetworkModule.kt`) creates one `OkHttpClient`, one `Retrofit` with base URL `https://dummyjson.com/` and `GsonConverterFactory`, and one `ApiService`.
 2. `ApiService.getTodos(limit)` sends `GET /todos?limit=20`. The JSON is `{ "todos": [ ... ] }`, so it returns the wrapper `TodosResponse(todos: List<TodoDto>)`.
 3. `TaskRepositoryImpl.getTasks()` calls the API and turns every `TodoDto` into our `Task` with the mapper `TodoDto.toTask()` (`todo` → `title`, `completed` → `isCompleted`).
 4. `TaskListViewModel` (it only knows the `TaskRepository` interface) calls `repository.getTasks()` inside `viewModelScope.launch` and `try`, then sets `TasksState.Success(tasks)`. In `catch` it sets `TasksState.Error(message)`.
@@ -150,6 +150,39 @@ sealed interface TasksState {
 
 **Tested:** I ran the app and saw the list from DummyJSON. Then I turned off Wi-Fi on the emulator and pressed Refresh / Retry: the app showed "No internet connection" with a Retry button and did not crash. After turning Wi-Fi on and pressing Retry, the list came back.
 
+### Dependency injection with Koin (SIS 6)
+
+**Idea:** a class *asks* for what it needs in its constructor, it does not *build* it. Koin builds everything once, in the `di/` package, and passes it in.
+
+```kotlin
+// Before (SIS 5): the ViewModel got its repository from a hand-made object
+repository = AppContainer.taskRepository        // AppContainer built TaskRepositoryImpl(RetrofitClient.apiService)
+
+// After (SIS 6): the ViewModel only asks, Koin provides
+class TaskListViewModel(
+    private val savedStateHandle: SavedStateHandle,
+    private val repository: TaskRepository        // interface
+) : ViewModel()
+```
+
+**Who builds what**
+
+| Module | Definition | Kind | Why |
+|---|---|---|---|
+| `networkModule` (`di/NetworkModule.kt`) | `OkHttpClient` (+ logging interceptor) | `single` | one HTTP client for the whole app |
+| | `Retrofit` (base URL, Gson) | `single` | building Retrofit is expensive, one is enough |
+| | `ApiService` | `single` | created once from Retrofit |
+| `appModule` (`di/AppModule.kt`) | `TaskRepository` → `TaskRepositoryImpl(get())` | `single<TaskRepository>` | one shared list of downloaded tasks; bound to the **interface** |
+| | `TaskListViewModel(get(), get())` | `viewModel` | survives rotation, cleared when the screen closes |
+| | `TaskDetailViewModel(taskId, get())` | `viewModel` with parameter | the screen passes the id: `koinViewModel { parametersOf(taskId) }` |
+| | `AddTaskViewModel(get())` | `viewModel` | |
+
+**How it starts.** `StudentTaskApp` (a custom `Application`, registered in `AndroidManifest.xml` with `android:name=".StudentTaskApp"`) calls `startKoin { androidLogger(); androidContext(...); modules(networkModule, appModule) }` before any screen opens. The Routes then get their ViewModels with `koinViewModel()`.
+
+**What was removed:** `RetrofitClient` object, `AppContainer` object, and all three `ViewModelProvider.Factory` blocks. No class builds its own dependencies anymore.
+
+**Checked in a test:** `KoinModulesTest` calls `appModule.verify(...)`, so a missing definition fails the test instead of crashing the app. A second test builds the whole graph and checks that OkHttp, Retrofit and the repository are really singletons.
+
 ### MVVM (SIS 4)
 
 ![MVVM architecture](design/04-architecture-mvvm.png)
@@ -164,10 +197,12 @@ Like a restaurant:
 | **ViewModel** | the chef: takes orders, prepares the state, survives rotation | `TaskListViewModel`, `TaskDetailViewModel`, `AddTaskViewModel` |
 | **Model / Repository** | the fridge: stores the data | `TaskRepository` interface → `TaskRepositoryImpl` (DummyJSON API) |
 
+*(The "restaurant manager" who hires everyone is Koin: it builds the repository and the ViewModels and hands them over.)*
+
 **Events go up, state comes down.**
 
 - Each screen gets only a `uiState` and lambdas. It does not know a ViewModel exists, so I can preview it in any state (loading, content, empty, error) with a fake `UiState`.
-- Each `...Route` gets its ViewModel with `viewModel(factory = ...)`, collects `uiState` with `collectAsStateWithLifecycle()`, and passes `viewModel::onSomething` as the lambdas.
+- Each `...Route` gets its ViewModel from Koin with `koinViewModel()`, collects `uiState` with `collectAsStateWithLifecycle()`, and passes `viewModel::onSomething` as the lambdas.
 - Each ViewModel has a `private val _uiState = MutableStateFlow(...)` and a public read-only `val uiState: StateFlow`. It only changes the state with `_uiState.update { it.copy(...) }`.
 
 **TaskListUiState** — `tasksState` (Loading / Success / Error), `searchQuery`, `selectedCategory`, `categories`
@@ -220,6 +255,8 @@ All searching and filtering happens in `TaskListViewModel.filterTasks()`, not in
 - search finds tasks by title
 - with "no internet" the state is `Error`, and `onRetry()` loads the tasks
 
+`KoinModulesTest.kt` checks the Koin setup: `appModule.verify()` finds missing definitions, and a second test checks that `OkHttpClient`, `Retrofit` and `TaskRepository` are singletons.
+
 Run them in Android Studio: right-click `TaskListViewModelTest` → **Run**.
 
 ---
@@ -229,14 +266,16 @@ Run them in Android Studio: right-click `TaskListViewModelTest` → **Run**.
 ```text
 StudentTaskManager/
 ├── app/
-│   ├── build.gradle.kts                         # app module config + dependencies (Retrofit, Gson)
+│   ├── build.gradle.kts                         # app module config + dependencies (Retrofit, Gson, Koin)
 │   └── src/
 │       ├── main/
-│       │   ├── AndroidManifest.xml              # INTERNET permission
+│       │   ├── AndroidManifest.xml              # INTERNET permission, android:name=".StudentTaskApp"
 │       │   ├── java/com/example/studenttaskmanager/
+│       │   │   ├── StudentTaskApp.kt            # Application class, starts Koin
 │       │   │   ├── MainActivity.kt              # entry point + lifecycle logs
-│       │   │   ├── di/
-│       │   │   │   └── AppContainer.kt          # creates TaskRepositoryImpl for the ViewModels
+│       │   │   ├── di/                          # Koin: the only place where objects are built
+│       │   │   │   ├── NetworkModule.kt         # single: OkHttpClient, Retrofit, ApiService
+│       │   │   │   └── AppModule.kt             # single: TaskRepository; viewModel: all ViewModels
 │       │   │   ├── domain/                      # plain Kotlin, no Retrofit, no Android
 │       │   │   │   ├── model/
 │       │   │   │   │   ├── Task.kt              # data class Task
@@ -246,7 +285,6 @@ StudentTaskManager/
 │       │   │   ├── data/
 │       │   │   │   ├── remote/                  # talks to the API
 │       │   │   │   │   ├── ApiService.kt        # @GET("todos")
-│       │   │   │   │   ├── RetrofitClient.kt    # Retrofit + base URL
 │       │   │   │   │   └── TodoDto.kt           # JSON classes (TodosResponse, TodoDto)
 │       │   │   │   └── repository/
 │       │   │   │       └── TaskRepositoryImpl.kt # calls the API, TodoDto -> Task
@@ -262,7 +300,7 @@ StudentTaskManager/
 │       │   │       │   ├── detail/
 │       │   │       │   │   ├── TaskDetailScreen.kt
 │       │   │       │   │   ├── TaskDetailRoute.kt
-│       │   │       │   │   └── TaskDetailViewModel.kt # id from SavedStateHandle
+│       │   │       │   │   └── TaskDetailViewModel.kt # id from Koin parametersOf
 │       │   │       │   └── add/
 │       │   │       │       ├── AddTaskScreen.kt
 │       │   │       │       ├── AddTaskRoute.kt
@@ -289,7 +327,8 @@ StudentTaskManager/
 │       │       └── xml/                         # backup rules
 │       └── test/java/com/example/studenttaskmanager/
 │           ├── FakeTaskRepository.kt            # fake data for tests, no internet
-│           └── TaskListViewModelTest.kt         # unit tests for the ViewModel
+│           ├── TaskListViewModelTest.kt         # unit tests for the ViewModel
+│           └── KoinModulesTest.kt               # checks the Koin modules
 ├── design/                                      # SIS3 sketches + SIS4 architecture plan
 ├── screenshots/                                 # app screenshots, light + dark
 ├── gradle/

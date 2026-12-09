@@ -3,7 +3,7 @@ package com.example.studenttaskmanager.presentation.screens.list
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import org.koin.androidx.compose.koinViewModel
 
 // Connects TaskListViewModel and the stateless TaskListScreen.
 // State goes down (uiState), events go up (viewModel::onXxx).
@@ -11,7 +11,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 fun TaskListRoute(
     onTaskClick: (Int) -> Unit,
     onAddClick: () -> Unit,
-    viewModel: TaskListViewModel = viewModel(factory = TaskListViewModel.Factory)
+    viewModel: TaskListViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

@@ -38,9 +38,11 @@ fun AppNavigation() {
         composable(
             route = Routes.TASK_DETAIL,
             arguments = listOf(navArgument(TaskDetailViewModel.TASK_ID_ARG) { type = NavType.IntType })
-        ) {
-            // TaskDetailViewModel reads "taskId" from its SavedStateHandle
+        ) { backStackEntry ->
+            // Read the id from the route and give it to the screen (-> Koin -> ViewModel)
+            val taskId = backStackEntry.arguments?.getInt(TaskDetailViewModel.TASK_ID_ARG) ?: -1
             TaskDetailRoute(
+                taskId = taskId,
                 onBackClick = { navController.navigateUp() }
             )
         }

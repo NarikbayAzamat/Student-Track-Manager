@@ -3,12 +3,7 @@ package com.example.studenttaskmanager.presentation.screens.list
 import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.initializer
-import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.studenttaskmanager.di.AppContainer
 import com.example.studenttaskmanager.domain.model.Task
 import com.example.studenttaskmanager.domain.model.categories as taskCategories
 import com.example.studenttaskmanager.domain.repository.TaskRepository
@@ -153,14 +148,5 @@ class TaskListViewModel(
         private const val TAG = "TaskListViewModel"
         private const val KEY_SEARCH = "search_query"
         private const val KEY_CATEGORY = "selected_category"
-
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
-            initializer {
-                TaskListViewModel(
-                    savedStateHandle = createSavedStateHandle(),
-                    repository = AppContainer.taskRepository
-                )
-            }
-        }
     }
 }
