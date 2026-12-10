@@ -2,6 +2,7 @@ package com.example.studenttaskmanager
 
 import android.app.Application
 import com.example.studenttaskmanager.di.appModule
+import com.example.studenttaskmanager.di.firebaseModule
 import com.example.studenttaskmanager.di.networkModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -16,7 +17,7 @@ class StudentTaskApp : Application() {
         startKoin {
             androidLogger()                       // Koin writes what it creates to Logcat
             androidContext(this@StudentTaskApp)   // lets Koin give out the Android Context
-            modules(networkModule, appModule)
+            modules(networkModule, firebaseModule, appModule)
         }
     }
 }
