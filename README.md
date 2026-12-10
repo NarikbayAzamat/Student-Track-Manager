@@ -136,6 +136,14 @@ users/{uid}/tasks/{taskId}     { title, description, category, done, createdAt }
 
 **Retry** increases a counter; `flatMapLatest` then starts listening to Firestore again.
 
+**Tested** on the emulator:
+- sign-up and sign-in, including the error messages (empty form, weak password)
+- session after closing the app, and Sign out
+- add and import tasks; a change made in the Firebase console appears in the app without a refresh
+- Rules Playground: my uid is allowed, another uid is denied
+- a test push message from the console, with the app in the background and open
+- the Analytics events in DebugView
+
 ### Layers (SIS 5)
 
 *(In SIS 5 the whole list came from DummyJSON. Since SIS 7 the list comes from Firestore, and DummyJSON is used by the **Import example tasks** button.)*
