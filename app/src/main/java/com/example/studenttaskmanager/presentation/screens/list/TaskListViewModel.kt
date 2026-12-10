@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studenttaskmanager.domain.model.Task
 import com.example.studenttaskmanager.domain.model.categories as taskCategories
+import com.example.studenttaskmanager.domain.repository.AuthRepository
 import com.example.studenttaskmanager.domain.repository.TaskRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -37,7 +38,8 @@ data class TaskListUiState(
 
 class TaskListViewModel(
     private val savedStateHandle: SavedStateHandle,
-    private val repository: TaskRepository   // the interface, not TaskRepositoryImpl
+    private val repository: TaskRepository,   // the interface, not TaskRepositoryImpl
+    private val authRepository: AuthRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -74,6 +76,10 @@ class TaskListViewModel(
     // Retry button (error state) and Refresh button (top bar): download again
     fun onRetry() {
         loadTasks()
+    }
+
+    fun onSignOutClick() {
+        authRepository.signOut()
     }
 
     // ---------- Loading from the API ----------

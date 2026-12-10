@@ -11,6 +11,7 @@ import org.koin.androidx.compose.koinViewModel
 fun TaskListRoute(
     onTaskClick: (Int) -> Unit,
     onAddClick: () -> Unit,
+    onSignedOut: () -> Unit,
     viewModel: TaskListViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -21,6 +22,10 @@ fun TaskListRoute(
         onCategorySelected = viewModel::onCategorySelected,
         onRetry = viewModel::onRetry,
         onTaskClick = onTaskClick,
-        onAddClick = onAddClick
+        onAddClick = onAddClick,
+        onSignOutClick = {
+            viewModel.onSignOutClick()
+            onSignedOut()
+        }
     )
 }

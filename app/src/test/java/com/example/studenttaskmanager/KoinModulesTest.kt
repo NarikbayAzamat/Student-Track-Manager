@@ -6,6 +6,7 @@ import com.example.studenttaskmanager.di.appModule
 import com.example.studenttaskmanager.di.networkModule
 import com.example.studenttaskmanager.domain.repository.TaskRepository
 import com.example.studenttaskmanager.presentation.screens.detail.TaskDetailViewModel
+import com.google.firebase.auth.FirebaseAuth
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
@@ -26,7 +27,7 @@ class KoinModulesTest {
         appModule.verify(
             // Types that appModule uses but does not declare itself:
             // ApiService comes from networkModule, SavedStateHandle is given by Android/Koin.
-            extraTypes = listOf(ApiService::class, SavedStateHandle::class),
+            extraTypes = listOf(ApiService::class, SavedStateHandle::class, FirebaseAuth::class),
             // TaskDetailViewModel gets its Int (taskId) from parametersOf(...)
             injections = injectedParameters(definition<TaskDetailViewModel>(Int::class))
         )

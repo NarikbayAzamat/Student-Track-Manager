@@ -42,7 +42,8 @@ fun TaskListScreen(
     onCategorySelected: (String) -> Unit,
     onRetry: () -> Unit,
     onTaskClick: (Int) -> Unit,
-    onAddClick: () -> Unit
+    onAddClick: () -> Unit,
+    onSignOutClick: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -54,6 +55,12 @@ fun TaskListScreen(
                         Icon(
                             painter = painterResource(R.drawable.ic_refresh),
                             contentDescription = "Refresh tasks"
+                        )
+                    }
+                    IconButton(onClick = onSignOutClick) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_logout),
+                            contentDescription = "Sign out"
                         )
                     }
                 }
@@ -159,7 +166,8 @@ private fun TaskListScreenForPreview(uiState: TaskListUiState) {
             onCategorySelected = {},
             onRetry = {},
             onTaskClick = {},
-            onAddClick = {}
+            onAddClick = {},
+            onSignOutClick = {}
         )
     }
 }
