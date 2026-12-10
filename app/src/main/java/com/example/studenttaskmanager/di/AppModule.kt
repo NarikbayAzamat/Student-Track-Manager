@@ -15,16 +15,15 @@ import org.koin.dsl.module
 // get() = "Koin, give me whatever this parameter needs".
 val appModule = module {
 
-    // One repository for the whole app (it keeps the downloaded tasks).
-    // Registered as the INTERFACE, so ViewModels can ask for TaskRepository.
-    single<TaskRepository> { TaskRepositoryImpl(get()) }
+    // Repositories, registered as their INTERFACES, so ViewModels can ask for TaskRepository.
+    single<TaskRepository> { TaskRepositoryImpl(get(), get(), get()) }  // FirebaseFirestore + FirebaseAuth + ApiService
     single<AuthRepository> { AuthRepositoryImpl(get()) }            // FirebaseAuth
 
     // ViewModels must use viewModel { }: then they survive rotation
     // and are cleared when their screen is closed.
     viewModel { LoginViewModel(get()) }                             // AuthRepository
     viewModel { TaskListViewModel(get(), get(), get()) }            // SavedStateHandle + TaskRepository + AuthRepository
-    // (taskId: Int) is a parameter that the screen passes with parametersOf(taskId)
-    viewModel { (taskId: Int) -> TaskDetailViewModel(taskId, get()) }
+    // (taskId: String) is a parameter that the screen passes with parametersOf(taskId)
+    viewModel { (taskId: String) -> TaskDetailViewModel(taskId, get()) }
     viewModel { AddTaskViewModel(get()) }               // TaskRepository
 }

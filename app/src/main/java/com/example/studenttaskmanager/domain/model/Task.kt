@@ -1,7 +1,7 @@
 package com.example.studenttaskmanager.domain.model
 
 data class Task(
-    val id: Int,
+    val id: String,         // Firestore document id
     val title: String,
     val description: String,
     val category: String,

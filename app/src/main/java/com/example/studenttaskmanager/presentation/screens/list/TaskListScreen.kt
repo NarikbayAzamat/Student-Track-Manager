@@ -7,17 +7,23 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,21 +47,43 @@ fun TaskListScreen(
     onSearchChange: (String) -> Unit,
     onCategorySelected: (String) -> Unit,
     onRetry: () -> Unit,
-    onTaskClick: (Int) -> Unit,
+    onImportClick: () -> Unit,
+    onMessageShown: () -> Unit,
+    onTaskClick: (String) -> Unit,
     onAddClick: () -> Unit,
     onSignOutClick: () -> Unit
 ) {
+    // Shows one-time messages (e.g. "Added 10 example tasks.") at the bottom of the screen
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(uiState.message) {
+        val message = uiState.message
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            onMessageShown()
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TaskAppBar(
                 title = "Student Task Manager",
                 actions = {
-                    // Download the tasks from the API again
-                    IconButton(onClick = onRetry) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_refresh),
-                            contentDescription = "Refresh tasks"
+                    // Import example tasks from the DummyJSON API into Firestore
+                    if (uiState.isImporting) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier
+                                .padding(Spacing.small)
+                                .size(Spacing.large)
                         )
+                    } else {
+                        IconButton(onClick = onImportClick) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_cloud_download),
+                                contentDescription = "Import example tasks"
+                            )
+                        }
                     }
                     IconButton(onClick = onSignOutClick) {
                         Icon(
@@ -124,8 +152,8 @@ fun TaskListScreen(
                 is TasksState.Success -> {
                     if (state.tasks.isEmpty()) {
                         EmptyState(
-                            title = "No tasks found",
-                            message = "Try another search or category, or tap + to add a task."
+                            title = "No tasks here",
+                            message = "Tap + to add a task, or the cloud button to import example tasks."
                         )
                     } else {
                         SectionHeader(
@@ -165,6 +193,8 @@ private fun TaskListScreenForPreview(uiState: TaskListUiState) {
             onSearchChange = {},
             onCategorySelected = {},
             onRetry = {},
+            onImportClick = {},
+            onMessageShown = {},
             onTaskClick = {},
             onAddClick = {},
             onSignOutClick = {}

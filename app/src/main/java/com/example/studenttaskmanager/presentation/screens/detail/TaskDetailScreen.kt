@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.studenttaskmanager.R
 import com.example.studenttaskmanager.presentation.sampleTasks
 import com.example.studenttaskmanager.presentation.components.EmptyState
 import com.example.studenttaskmanager.presentation.components.InfoBadge
@@ -47,6 +48,14 @@ fun TaskDetailScreen(
         val task = uiState.task
         if (uiState.isLoading) {
             LoadingState(text = "Loading task...", modifier = Modifier.padding(innerPadding))
+        } else if (uiState.errorMessage != null && task == null) {
+            EmptyState(
+                title = "Something went wrong",
+                message = uiState.errorMessage,
+                imageRes = R.drawable.ic_warning,
+                imageDescription = "Warning sign",
+                modifier = Modifier.padding(innerPadding)
+            )
         } else if (task == null) {
             EmptyState(
                 title = "Task not found",

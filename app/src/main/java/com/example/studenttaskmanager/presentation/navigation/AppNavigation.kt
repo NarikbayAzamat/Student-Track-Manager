@@ -19,7 +19,7 @@ object Routes {
     const val ADD_TASK = "add_task"
     const val TASK_DETAIL = "task_detail/{${TaskDetailViewModel.TASK_ID_ARG}}"
 
-    fun taskDetail(taskId: Int) = "task_detail/$taskId"
+    fun taskDetail(taskId: String) = "task_detail/$taskId"
 }
 
 // Navigation only connects the Routes. The data lives in TaskRepository,
@@ -57,10 +57,10 @@ fun AppNavigation(startDestination: String) {
 
         composable(
             route = Routes.TASK_DETAIL,
-            arguments = listOf(navArgument(TaskDetailViewModel.TASK_ID_ARG) { type = NavType.IntType })
+            arguments = listOf(navArgument(TaskDetailViewModel.TASK_ID_ARG) { type = NavType.StringType })
         ) { backStackEntry ->
             // Read the id from the route and give it to the screen (-> Koin -> ViewModel)
-            val taskId = backStackEntry.arguments?.getInt(TaskDetailViewModel.TASK_ID_ARG) ?: -1
+            val taskId = backStackEntry.arguments?.getString(TaskDetailViewModel.TASK_ID_ARG).orEmpty()
             TaskDetailRoute(
                 taskId = taskId,
                 onBackClick = { navController.navigateUp() }

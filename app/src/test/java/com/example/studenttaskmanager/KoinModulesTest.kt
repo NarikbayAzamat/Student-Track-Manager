@@ -4,9 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import com.example.studenttaskmanager.data.remote.ApiService
 import com.example.studenttaskmanager.di.appModule
 import com.example.studenttaskmanager.di.networkModule
-import com.example.studenttaskmanager.domain.repository.TaskRepository
 import com.example.studenttaskmanager.presentation.screens.detail.TaskDetailViewModel
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
@@ -26,26 +26,29 @@ class KoinModulesTest {
     fun appModule_hasEverythingItNeeds() {
         appModule.verify(
             // Types that appModule uses but does not declare itself:
-            // ApiService comes from networkModule, SavedStateHandle is given by Android/Koin.
-            extraTypes = listOf(ApiService::class, SavedStateHandle::class, FirebaseAuth::class),
-            // TaskDetailViewModel gets its Int (taskId) from parametersOf(...)
-            injections = injectedParameters(definition<TaskDetailViewModel>(Int::class))
+            // ApiService comes from networkModule, Firebase objects from firebaseModule,
+            // SavedStateHandle is given by Android/Koin.
+            extraTypes = listOf(
+                ApiService::class, SavedStateHandle::class,
+                FirebaseAuth::class, FirebaseFirestore::class
+            ),
+            // TaskDetailViewModel gets its String (taskId) from parametersOf(...)
+            injections = injectedParameters(definition<TaskDetailViewModel>(String::class))
         )
     }
 
     @Test
-    fun allModules_buildTheRepositoryAndNetworkObjects() {
-        val app = koinApplication { modules(networkModule, appModule) }
+    fun networkModule_objectsAreSingletons() {
+        // Firebase needs a real Android phone, so here we only build the network objects
+        val app = koinApplication { modules(networkModule) }
         val koin = app.koin
 
-        // The ViewModels ask for the interface, so it must be registered
-        assertNotNull(koin.get<TaskRepository>())
         assertNotNull(koin.get<ApiService>())
 
         // single = the same object every time
         assertSame(koin.get<OkHttpClient>(), koin.get<OkHttpClient>())
         assertSame(koin.get<Retrofit>(), koin.get<Retrofit>())
-        assertSame(koin.get<TaskRepository>(), koin.get<TaskRepository>())
+        assertSame(koin.get<ApiService>(), koin.get<ApiService>())
 
         app.close()
     }

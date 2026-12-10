@@ -9,7 +9,7 @@ import org.koin.androidx.compose.koinViewModel
 // State goes down (uiState), events go up (viewModel::onXxx).
 @Composable
 fun TaskListRoute(
-    onTaskClick: (Int) -> Unit,
+    onTaskClick: (String) -> Unit,
     onAddClick: () -> Unit,
     onSignedOut: () -> Unit,
     viewModel: TaskListViewModel = koinViewModel()
@@ -21,6 +21,8 @@ fun TaskListRoute(
         onSearchChange = viewModel::onSearchChange,
         onCategorySelected = viewModel::onCategorySelected,
         onRetry = viewModel::onRetry,
+        onImportClick = viewModel::onImportClick,
+        onMessageShown = viewModel::onMessageShown,
         onTaskClick = onTaskClick,
         onAddClick = onAddClick,
         onSignOutClick = {

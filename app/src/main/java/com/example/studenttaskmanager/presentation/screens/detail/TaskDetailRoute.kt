@@ -9,7 +9,7 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun TaskDetailRoute(
-    taskId: Int,
+    taskId: String,
     onBackClick: () -> Unit,
     // Koin creates the ViewModel and passes taskId as its first constructor parameter
     viewModel: TaskDetailViewModel = koinViewModel { parametersOf(taskId) }
