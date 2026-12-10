@@ -113,7 +113,7 @@ users/{uid}/tasks/{taskId}     { title, description, category, done, createdAt }
 
 | Part | Where in the code | What it does |
 |---|---|---|
-| Setup | `app/build.gradle.kts`, `gradle/libs.versions.toml`, `app/google-services.json` | Firebase BoM 35.1.0 (auth, firestore, messaging, analytics, no `-ktx`), google-services plugin 4.5.0, `kotlinx-coroutines-play-services` for `.await()` |
+| Setup | `app/build.gradle.kts`, `gradle/libs.versions.toml`, `app/google-services.json` | Firebase BoM 34.3.0 (auth, firestore, messaging, analytics, no `-ktx`), google-services plugin 4.5.0, `kotlinx-coroutines-play-services` for `.await()` |
 | Koin | `di/FirebaseModule.kt` | `single` `FirebaseAuth`, `FirebaseFirestore`, `FirebaseAnalytics`, `FirebaseMessaging`. Repositories get them in their constructors; no repository or ViewModel writes `Firebase.auth` / `Firebase.firestore` |
 | Sign-in | `AuthRepository` → `AuthRepositoryImpl`, `presentation/screens/login/` | `signInWithEmailAndPassword` / `createUserWithEmailAndPassword` + `.await()`. `toAuthMessage()` turns Firebase exceptions into readable text. `isLoading` disables the buttons |
 | Session | `MainActivity` | start screen = `if (authRepository.currentUserId != null) TASK_LIST else LOGIN`. Sign out returns to the login screen and clears the back stack |

@@ -109,7 +109,7 @@ The first version of the architecture diagram had both arrows between the View a
 
 ## One case where the AI was wrong
 
-The first version did not build: `Unresolved reference 'auth'` in `PushService.kt` and `Unresolved reference 'logEvent'` / `'param'` in `AnalyticsRepositoryImpl.kt`. The AI used the Kotlin shortcuts `Firebase.auth`, `Firebase.analytics` and `logEvent { param(...) }`, but with my Firebase BoM (35.1.0) they were not found, while the Firestore shortcuts worked. I found it in the **Build** panel in Android Studio. The fix was to use the normal Java API that works in every version: `FirebaseAuth.getInstance()`, `FirebaseAnalytics.getInstance(context)` (in Koin with `androidContext()`) and `analytics.logEvent(name, Bundle())`.
+The first version did not build: `Unresolved reference 'auth'` in `PushService.kt` and `Unresolved reference 'logEvent'` / `'param'` in `AnalyticsRepositoryImpl.kt`. The AI used the Kotlin shortcuts `Firebase.auth`, `Firebase.analytics` and `logEvent { param(...) }`, but with my Firebase BoM (35.1.0) they were not found, while the Firestore shortcuts worked. I found it in the **Build** panel in Android Studio. The fix was to use the normal Java API that works in every version: `FirebaseAuth.getInstance()`, `FirebaseAnalytics.getInstance(context)` (in Koin with `androidContext()`) and `analytics.logEvent(name, Bundle())`. After that the build still failed inside the Firebase / Play services library files: the newest BoM was built with a newer Kotlin than my project (2.2.10). I changed the BoM to 34.3.0 (2025), which works with my Kotlin version.
 
 ## Things I had to check myself
 
