@@ -1,37 +1,42 @@
 package com.example.studenttaskmanager.data.repository
 
+import android.os.Bundle
 import com.example.studenttaskmanager.domain.repository.AnalyticsRepository
 import com.google.firebase.analytics.FirebaseAnalytics
-import com.google.firebase.analytics.logEvent
 
 // Sends events to Google Analytics for Firebase.
 // Event names: letters, digits and "_", start with a letter, max 40 characters.
+// Each event has one parameter, put in a Bundle.
 class AnalyticsRepositoryImpl(
     private val analytics: FirebaseAnalytics
 ) : AnalyticsRepository {
 
     override fun logScreenView(screenName: String) {
-        analytics.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW) {
-            param(FirebaseAnalytics.Param.SCREEN_NAME, screenName)
-        }
+        analytics.logEvent(
+            FirebaseAnalytics.Event.SCREEN_VIEW,
+            Bundle().apply { putString(FirebaseAnalytics.Param.SCREEN_NAME, screenName) }
+        )
     }
 
     override fun logTaskCreated(category: String) {
-        analytics.logEvent(EVENT_TASK_CREATED) {
-            param(PARAM_CATEGORY, category)
-        }
+        analytics.logEvent(
+            EVENT_TASK_CREATED,
+            Bundle().apply { putString(PARAM_CATEGORY, category) }
+        )
     }
 
     override fun logTaskCompleted(category: String) {
-        analytics.logEvent(EVENT_TASK_COMPLETED) {
-            param(PARAM_CATEGORY, category)
-        }
+        analytics.logEvent(
+            EVENT_TASK_COMPLETED,
+            Bundle().apply { putString(PARAM_CATEGORY, category) }
+        )
     }
 
     override fun logExampleTasksImported(count: Int) {
-        analytics.logEvent(EVENT_EXAMPLE_TASKS_IMPORTED) {
-            param(PARAM_COUNT, count.toLong())
-        }
+        analytics.logEvent(
+            EVENT_EXAMPLE_TASKS_IMPORTED,
+            Bundle().apply { putLong(PARAM_COUNT, count.toLong()) }
+        )
     }
 
     companion object {

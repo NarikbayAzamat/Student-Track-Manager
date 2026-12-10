@@ -107,6 +107,10 @@ The first version of the architecture diagram had both arrows between the View a
 - **Firebase console** (by hand): creating the project, Email/Password sign-in, Firestore in production mode, publishing the rules, Rules Playground, sending a test push message, DebugView.
 - **Android Studio**: building, Logcat (FCM token, errors), running the tests.
 
+## One case where the AI was wrong
+
+The first version did not build: `Unresolved reference 'auth'` in `PushService.kt` and `Unresolved reference 'logEvent'` / `'param'` in `AnalyticsRepositoryImpl.kt`. The AI used the Kotlin shortcuts `Firebase.auth`, `Firebase.analytics` and `logEvent { param(...) }`, but with my Firebase BoM (35.1.0) they were not found, while the Firestore shortcuts worked. I found it in the **Build** panel in Android Studio. The fix was to use the normal Java API that works in every version: `FirebaseAuth.getInstance()`, `FirebaseAnalytics.getInstance(context)` (in Koin with `androidContext()`) and `analytics.logEvent(name, Bundle())`.
+
 ## Things I had to check myself
 
 - **`isCompleted` would be saved as `completed`.** Firestore uses Java bean names, so a Kotlin `isXxx` property is saved without "is". That is why the Firestore class `TaskDocument` uses `done`, and the domain `Task` (without Firebase annotations) keeps `isCompleted`.
