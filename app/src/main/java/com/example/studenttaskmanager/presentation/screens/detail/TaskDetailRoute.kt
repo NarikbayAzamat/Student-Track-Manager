@@ -9,12 +9,15 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 fun TaskDetailRoute(
-    taskId: Int,
+    taskId: String,
     onBackClick: () -> Unit,
     // Koin creates the ViewModel and passes taskId as its first constructor parameter
     viewModel: TaskDetailViewModel = koinViewModel { parametersOf(taskId) }
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Analytics: this screen was opened
+    LaunchedEffect(Unit) { viewModel.onScreenShown() }
 
     // After the task is deleted, go back to the list
     LaunchedEffect(uiState.isDeleted) {

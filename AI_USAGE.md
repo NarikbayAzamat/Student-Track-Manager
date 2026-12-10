@@ -96,3 +96,29 @@ The first version of the architecture diagram had both arrows between the View a
 
 - I ran the app on the branch and checked that Loading, Success and Error (Wi-Fi off) still work exactly as in SIS 5.
 - I ran the unit tests, including the new Koin test.
+
+---
+
+# SIS 7: Firebase
+
+## Which AI tools did I use, and for what?
+
+- **Claude**: to write the Firebase code step by step (Koin `firebaseModule`, `AuthRepository` + login screen, Firestore repository with `snapshots()`, `stateIn` in the ViewModel, security rules, `PushService` + notification channel, Analytics events), to update the tests and the README, and to open the `sis7-firebase` pull request.
+- **Firebase console** (by hand): creating the project, Email/Password sign-in, Firestore in production mode, publishing the rules, Rules Playground, sending a test push message, DebugView.
+- **Android Studio**: building, Logcat (FCM token, errors), running the tests.
+
+## One case where the AI was wrong
+
+The first version did not build: `Unresolved reference 'auth'` in `PushService.kt` and `Unresolved reference 'logEvent'` / `'param'` in `AnalyticsRepositoryImpl.kt`. The AI used the Kotlin shortcuts `Firebase.auth`, `Firebase.analytics` and `logEvent { param(...) }`, but with my Firebase BoM (35.1.0) they were not found, while the Firestore shortcuts worked. I found it in the **Build** panel in Android Studio. The fix was to use the normal Java API that works in every version: `FirebaseAuth.getInstance()`, `FirebaseAnalytics.getInstance(context)` (in Koin with `androidContext()`) and `analytics.logEvent(name, Bundle())`. After that the build still failed inside the Firebase / Play services library files: the newest BoM was built with a newer Kotlin than my project (2.2.10). I changed the BoM to 34.3.0 (2025), which works with my Kotlin version.
+
+## Things I had to check myself
+
+- **`isCompleted` would be saved as `completed`.** Firestore uses Java bean names, so a Kotlin `isXxx` property is saved without "is". That is why the Firestore class `TaskDocument` uses `done`, and the domain `Task` (without Firebase annotations) keeps `isCompleted`.
+- **`WeakPasswordException` must be checked before `InvalidCredentialsException`.** It is a subclass, so in the other order a weak password would show "Wrong email or password".
+- **Task ids changed from `Int` to `String`.** Firestore document ids are strings, so the navigation argument, `parametersOf(taskId)` and the Koin test had to change too.
+- **The list needed a new way to Retry.** With `stateIn` there is no `loadTasks()` to call again, so Retry increases a counter and `flatMapLatest` subscribes to Firestore again.
+- **`google-services.json` is not committed.** It belongs to my own Firebase project, so I added it to `.gitignore` and wrote in the README how to create it.
+
+## What did I change or write by hand?
+
+- All Firebase console work and the tests from the README (wrong password, live update from the console, Rules Playground, test push in background and foreground, DebugView).

@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Firebase config of my own Firebase project (contains the project API key).
+# Download it from the Firebase console and put it in app/ (see README).
+app/google-services.json

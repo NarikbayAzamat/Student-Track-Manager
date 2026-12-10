@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Security rules of the Student Task Manager Firestore database.
+// Published in Firebase console > Firestore Database > Rules.
+//
+// Only the owner can read and write their own data:
+//   users/{userId}                 (the user document with fcmToken)
+//   users/{userId}/tasks/{taskId}  (the tasks)
+// Everything else is denied (Firestore denies by default when no rule matches).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

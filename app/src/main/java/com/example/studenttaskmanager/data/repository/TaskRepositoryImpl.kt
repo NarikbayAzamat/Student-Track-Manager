@@ -1,67 +1,92 @@
 package com.example.studenttaskmanager.data.repository
 
+import com.example.studenttaskmanager.data.firestore.TaskDocument
+import com.example.studenttaskmanager.data.firestore.toTask
 import com.example.studenttaskmanager.data.remote.ApiService
 import com.example.studenttaskmanager.data.remote.TodoDto
 import com.example.studenttaskmanager.domain.model.Task
 import com.example.studenttaskmanager.domain.model.categories
 import com.example.studenttaskmanager.domain.repository.TaskRepository
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.tasks.await
 
-// Gets the tasks from the DummyJSON API and turns them into our Task model.
-// Errors (no internet, server error) are NOT caught here: they go up to the ViewModel,
-// which decides what message to show.
+// Stores the tasks in Cloud Firestore, under the signed-in user's uid:
+//   users/{uid}/tasks/{taskId}
+// Everything it needs comes from Koin through the constructor.
+// Errors are not caught here: they go up to the ViewModel, which shows a message.
 class TaskRepositoryImpl(
-    private val api: ApiService
+    private val db: FirebaseFirestore,
+    private val auth: FirebaseAuth,
+    private val api: ApiService            // DummyJSON, only for "Import example tasks"
 ) : TaskRepository {
 
-    // Tasks we already downloaded (+ the user's local changes)
-    private val _tasks = MutableStateFlow<List<Task>>(emptyList())
-    override val tasks: Flow<List<Task>> = _tasks.asStateFlow()
-
-    override suspend fun getTasks(): List<Task> {
-        val response = api.getTodos(limit = TASKS_LIMIT)   // network request
-        val tasks = response.todos.map { it.toTask() }    // API class -> our model
-        _tasks.value = tasks
-        return tasks
+    // users/{uid}/tasks of the user who is signed in right now
+    private fun tasksCollection(): CollectionReference {
+        val uid = checkNotNull(auth.currentUser) { "Nobody is signed in" }.uid
+        return db.collection("users").document(uid).collection("tasks")
     }
 
-    override fun observeTask(id: Int): Flow<Task?> =
-        _tasks.map { list -> list.find { it.id == id } }
+    // snapshots() = a live Flow: Firestore sends a new list after every change,
+    // also changes made in the Firebase console. Newest tasks first.
+    override fun observeTasks(): Flow<List<Task>> = flow {
+        emitAll(
+            tasksCollection()
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .snapshots()
+                .map { snapshot -> snapshot.toObjects(TaskDocument::class.java).map { it.toTask() } }
+        )
+    }
 
-    // DummyJSON does not really save new todos, so add / complete / delete
-    // only change our local list (they are lost after Refresh).
+    override fun observeTask(id: String): Flow<Task?> = flow {
+        emitAll(
+            tasksCollection().document(id)
+                .snapshots()
+                .map { snapshot -> snapshot.toObject(TaskDocument::class.java)?.toTask() }
+        )
+    }
+
     override suspend fun addTask(title: String, description: String, category: String) {
-        val newId = (_tasks.value.maxOfOrNull { it.id } ?: 0) + 1
-        val newTask = Task(newId, title, description, category, isCompleted = false)
-        _tasks.update { list -> listOf(newTask) + list }
+        tasksCollection()
+            .add(TaskDocument(title = title, description = description, category = category))
+            .await()
     }
 
-    override fun setCompleted(id: Int, isCompleted: Boolean) {
-        _tasks.update { list ->
-            list.map { task -> if (task.id == id) task.copy(isCompleted = isCompleted) else task }
-        }
+    override suspend fun setCompleted(id: String, isCompleted: Boolean) {
+        tasksCollection().document(id).update("done", isCompleted).await()
     }
 
-    override fun deleteTask(id: Int) {
-        _tasks.update { list -> list.filterNot { it.id == id } }
+    override suspend fun deleteTask(id: String) {
+        tasksCollection().document(id).delete().await()
+    }
+
+    override suspend fun importExampleTasks(): Int {
+        val todos = api.getTodos(limit = IMPORT_LIMIT).todos   // network request (Retrofit)
+        val collection = tasksCollection()
+        // A batch saves all tasks together: either all of them are saved or none
+        val batch = db.batch()
+        todos.forEach { todo -> batch.set(collection.document(), todo.toTaskDocument()) }
+        batch.commit().await()
+        return todos.size
     }
 
     companion object {
-        private const val TASKS_LIMIT = 20
+        private const val IMPORT_LIMIT = 10
     }
 }
 
-// Mapper: TodoDto (how the API sends it) -> Task (how our app uses it)
-private fun TodoDto.toTask(): Task = Task(
-    id = id,
+// DummyJSON todo -> our Firestore document.
+// The API has no category, so we pick one from userId (the same todo always gets the same one).
+private fun TodoDto.toTaskDocument(): TaskDocument = TaskDocument(
     title = todo,
-    description = "",      // the API has no description
-    // The API has no category. We pick one from userId, so the filter chips still work
-    // and the same todo always gets the same category.
+    description = "Imported from DummyJSON",
     category = categories[userId % categories.size],
-    isCompleted = completed
+    done = completed
 )
