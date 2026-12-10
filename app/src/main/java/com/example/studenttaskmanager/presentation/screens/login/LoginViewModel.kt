@@ -4,12 +4,14 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studenttaskmanager.domain.repository.AuthRepository
+import com.example.studenttaskmanager.domain.repository.PushTokenRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class LoginUiState(
     val email: String = "",
@@ -20,7 +22,8 @@ data class LoginUiState(
 )
 
 class LoginViewModel(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val pushTokenRepository: PushTokenRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -66,12 +69,21 @@ class LoginViewModel(
         }
     }
 
-    // Things to do right after a successful sign-in (more is added in the next steps)
+    // Things to do right after a successful sign-in
     private suspend fun onSignedIn() {
         Log.d(TAG, "Signed in, uid = ${authRepository.currentUserId}")
+        // Save the FCM token in users/{uid}. If it fails or is slow, the user can still go on.
+        try {
+            withTimeoutOrNull(TOKEN_TIMEOUT_MS) { pushTokenRepository.saveToken() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not save FCM token", e)
+        }
     }
 
     companion object {
         private const val TAG = "LoginViewModel"
+        private const val TOKEN_TIMEOUT_MS = 5_000L
     }
 }

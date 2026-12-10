@@ -4,6 +4,8 @@
 
     <!-- Needed to download tasks from the DummyJSON API -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+: needed to show notifications (asked after sign-in, not at launch) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".StudentTaskApp"
@@ -27,6 +29,23 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Receives push messages from Firebase Cloud Messaging -->
+        <service
+            android:name=".PushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Channel and icon for notifications that Android shows when the app is in the background -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="task_updates" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_task" />
     </application>
 
 </manifest>

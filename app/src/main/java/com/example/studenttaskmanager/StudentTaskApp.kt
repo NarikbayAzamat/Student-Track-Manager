@@ -4,6 +4,7 @@ import android.app.Application
 import com.example.studenttaskmanager.di.appModule
 import com.example.studenttaskmanager.di.firebaseModule
 import com.example.studenttaskmanager.di.networkModule
+import com.example.studenttaskmanager.notifications.NotificationHelper
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -19,5 +20,7 @@ class StudentTaskApp : Application() {
             androidContext(this@StudentTaskApp)   // lets Koin give out the Android Context
             modules(networkModule, firebaseModule, appModule)
         }
+        // Channel for push notifications (needed on Android 8+)
+        NotificationHelper.createChannel(this)
     }
 }

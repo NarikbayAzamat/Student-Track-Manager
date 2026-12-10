@@ -7,6 +7,7 @@ import com.example.studenttaskmanager.di.networkModule
 import com.example.studenttaskmanager.presentation.screens.detail.TaskDetailViewModel
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.messaging.FirebaseMessaging
 import okhttp3.OkHttpClient
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertSame
@@ -30,7 +31,7 @@ class KoinModulesTest {
             // SavedStateHandle is given by Android/Koin.
             extraTypes = listOf(
                 ApiService::class, SavedStateHandle::class,
-                FirebaseAuth::class, FirebaseFirestore::class
+                FirebaseAuth::class, FirebaseFirestore::class, FirebaseMessaging::class
             ),
             // TaskDetailViewModel gets its String (taskId) from parametersOf(...)
             injections = injectedParameters(definition<TaskDetailViewModel>(String::class))
