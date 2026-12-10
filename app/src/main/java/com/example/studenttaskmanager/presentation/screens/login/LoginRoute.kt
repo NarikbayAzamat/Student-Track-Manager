@@ -19,6 +19,9 @@ fun LoginRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // Analytics: this screen was opened
+    LaunchedEffect(Unit) { viewModel.onScreenShown() }
+
     val context = LocalContext.current
 
     // Asks "Allow notifications?" (Android 13+). Whatever the user answers, we go on.

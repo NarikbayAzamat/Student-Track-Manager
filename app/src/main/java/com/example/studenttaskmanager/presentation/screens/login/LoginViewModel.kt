@@ -3,6 +3,7 @@ package com.example.studenttaskmanager.presentation.screens.login
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studenttaskmanager.domain.repository.AnalyticsRepository
 import com.example.studenttaskmanager.domain.repository.AuthRepository
 import com.example.studenttaskmanager.domain.repository.PushTokenRepository
 import kotlinx.coroutines.CancellationException
@@ -23,11 +24,16 @@ data class LoginUiState(
 
 class LoginViewModel(
     private val authRepository: AuthRepository,
-    private val pushTokenRepository: PushTokenRepository
+    private val pushTokenRepository: PushTokenRepository,
+    private val analytics: AnalyticsRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+
+    fun onScreenShown() {
+        analytics.logScreenView("login")
+    }
 
     fun onEmailChange(text: String) {
         _uiState.update { it.copy(email = text, errorMessage = null) }

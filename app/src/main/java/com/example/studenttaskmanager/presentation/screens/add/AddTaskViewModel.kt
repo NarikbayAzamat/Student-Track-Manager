@@ -3,6 +3,7 @@ package com.example.studenttaskmanager.presentation.screens.add
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studenttaskmanager.domain.repository.AnalyticsRepository
 import com.example.studenttaskmanager.domain.repository.TaskRepository
 import com.example.studenttaskmanager.domain.model.categories as taskCategories
 import com.example.studenttaskmanager.presentation.screens.list.toTasksMessage
@@ -29,7 +30,8 @@ data class AddTaskUiState(
 
 // The form lives here and not in remember {}, so the typed text survives rotation
 class AddTaskViewModel(
-    private val repository: TaskRepository
+    private val repository: TaskRepository,
+    private val analytics: AnalyticsRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddTaskUiState())
@@ -37,6 +39,10 @@ class AddTaskViewModel(
 
     init {
         Log.d(TAG, "init")
+    }
+
+    fun onScreenShown() {
+        analytics.logScreenView("add_task")
     }
 
     fun onTitleChange(text: String) {
@@ -62,6 +68,7 @@ class AddTaskViewModel(
                     description = state.description.trim(),
                     category = state.selectedCategory
                 )
+                analytics.logTaskCreated(state.selectedCategory)
                 _uiState.update { it.copy(isSaving = false, isSaved = true) }
             } catch (e: CancellationException) {
                 throw e

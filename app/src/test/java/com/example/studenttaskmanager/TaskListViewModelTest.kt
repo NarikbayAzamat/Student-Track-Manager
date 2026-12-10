@@ -52,7 +52,7 @@ class TaskListViewModelTest {
 
     @Test
     fun stateStartsAsLoading_thenShowsTheLiveList() = runTest(testDispatcher) {
-        val viewModel = TaskListViewModel(SavedStateHandle(), FakeTaskRepository(), FakeAuthRepository())
+        val viewModel = TaskListViewModel(SavedStateHandle(), FakeTaskRepository(), FakeAuthRepository(), FakeAnalyticsRepository())
         assertTrue(viewModel.uiState.value.tasksState is TasksState.Loading)
 
         startCollecting(viewModel)
@@ -64,7 +64,7 @@ class TaskListViewModelTest {
     @Test
     fun listUpdatesLive_whenRepositoryChanges() = runTest(testDispatcher) {
         val repository = FakeTaskRepository()
-        val viewModel = TaskListViewModel(SavedStateHandle(), repository, FakeAuthRepository())
+        val viewModel = TaskListViewModel(SavedStateHandle(), repository, FakeAuthRepository(), FakeAnalyticsRepository())
         startCollecting(viewModel)
         advanceUntilIdle()
 
@@ -77,7 +77,7 @@ class TaskListViewModelTest {
 
     @Test
     fun onCategorySelected_showsOnlyTasksOfThatCategory() = runTest(testDispatcher) {
-        val viewModel = TaskListViewModel(SavedStateHandle(), FakeTaskRepository(), FakeAuthRepository())
+        val viewModel = TaskListViewModel(SavedStateHandle(), FakeTaskRepository(), FakeAuthRepository(), FakeAnalyticsRepository())
         startCollecting(viewModel)
 
         viewModel.onCategorySelected("Exam")
@@ -90,7 +90,7 @@ class TaskListViewModelTest {
 
     @Test
     fun onSearchChange_findsTasksByTitle() = runTest(testDispatcher) {
-        val viewModel = TaskListViewModel(SavedStateHandle(), FakeTaskRepository(), FakeAuthRepository())
+        val viewModel = TaskListViewModel(SavedStateHandle(), FakeTaskRepository(), FakeAuthRepository(), FakeAnalyticsRepository())
         startCollecting(viewModel)
 
         viewModel.onSearchChange("database")
@@ -102,7 +102,7 @@ class TaskListViewModelTest {
     @Test
     fun errorInTheFlow_isShown_andRetryLoadsAgain() = runTest(testDispatcher) {
         val repository = FakeTaskRepository().apply { failToLoad = true }
-        val viewModel = TaskListViewModel(SavedStateHandle(), repository, FakeAuthRepository())
+        val viewModel = TaskListViewModel(SavedStateHandle(), repository, FakeAuthRepository(), FakeAnalyticsRepository())
         startCollecting(viewModel)
         advanceUntilIdle()
 
@@ -118,7 +118,7 @@ class TaskListViewModelTest {
     @Test
     fun importWithoutInternet_showsMessage_andDoesNotCrash() = runTest(testDispatcher) {
         val repository = FakeTaskRepository().apply { noInternet = true }
-        val viewModel = TaskListViewModel(SavedStateHandle(), repository, FakeAuthRepository())
+        val viewModel = TaskListViewModel(SavedStateHandle(), repository, FakeAuthRepository(), FakeAnalyticsRepository())
         startCollecting(viewModel)
 
         viewModel.onImportClick()
@@ -127,5 +127,18 @@ class TaskListViewModelTest {
         val message = viewModel.uiState.value.message
         assertNotNull(message)
         assertTrue(message!!.contains("No internet"))
+    }
+
+    @Test
+    fun import_logsAnAnalyticsEvent() = runTest(testDispatcher) {
+        val analytics = FakeAnalyticsRepository()
+        val viewModel = TaskListViewModel(SavedStateHandle(), FakeTaskRepository(), FakeAuthRepository(), analytics)
+        startCollecting(viewModel)
+
+        viewModel.onScreenShown()
+        viewModel.onImportClick()
+        advanceUntilIdle()
+
+        assertEquals(listOf("screen_view:task_list", "example_tasks_imported:1"), analytics.events)
     }
 }

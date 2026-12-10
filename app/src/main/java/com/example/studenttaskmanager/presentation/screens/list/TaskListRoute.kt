@@ -1,6 +1,7 @@
 package com.example.studenttaskmanager.presentation.screens.list
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
@@ -15,6 +16,9 @@ fun TaskListRoute(
     viewModel: TaskListViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Analytics: this screen was opened
+    LaunchedEffect(Unit) { viewModel.onScreenShown() }
 
     TaskListScreen(
         uiState = uiState,

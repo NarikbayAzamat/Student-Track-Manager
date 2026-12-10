@@ -13,6 +13,9 @@ fun AddTaskRoute(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // Analytics: this screen was opened
+    LaunchedEffect(Unit) { viewModel.onScreenShown() }
+
     // When the repository has saved the task, go back to the list
     LaunchedEffect(uiState.isSaved) {
         if (uiState.isSaved) onBackClick()

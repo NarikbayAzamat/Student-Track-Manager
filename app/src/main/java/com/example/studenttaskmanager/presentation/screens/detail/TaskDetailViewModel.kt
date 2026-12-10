@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studenttaskmanager.domain.model.Task
+import com.example.studenttaskmanager.domain.repository.AnalyticsRepository
 import com.example.studenttaskmanager.domain.repository.TaskRepository
 import com.example.studenttaskmanager.presentation.screens.list.toTasksMessage
 import kotlinx.coroutines.CancellationException
@@ -24,7 +25,8 @@ data class TaskDetailUiState(
 // taskId comes from the screen through Koin: koinViewModel { parametersOf(taskId) }
 class TaskDetailViewModel(
     private val taskId: String,
-    private val repository: TaskRepository
+    private val repository: TaskRepository,
+    private val analytics: AnalyticsRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(TaskDetailUiState())
@@ -45,10 +47,16 @@ class TaskDetailViewModel(
         }
     }
 
+    fun onScreenShown() {
+        analytics.logScreenView("task_detail")
+    }
+
     fun onCompletedChange(isCompleted: Boolean) {
+        val category = _uiState.value.task?.category.orEmpty()
         viewModelScope.launch {
             try {
                 repository.setCompleted(taskId, isCompleted)
+                if (isCompleted) analytics.logTaskCompleted(category)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

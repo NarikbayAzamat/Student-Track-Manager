@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studenttaskmanager.domain.model.Task
 import com.example.studenttaskmanager.domain.model.categories as taskCategories
+import com.example.studenttaskmanager.domain.repository.AnalyticsRepository
 import com.example.studenttaskmanager.domain.repository.AuthRepository
 import com.example.studenttaskmanager.domain.repository.TaskRepository
 import kotlinx.coroutines.CancellationException
@@ -53,7 +54,8 @@ private data class ImportState(
 class TaskListViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val repository: TaskRepository,   // the interface, not TaskRepositoryImpl
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val analytics: AnalyticsRepository
 ) : ViewModel() {
 
     // Search and filter are kept in SavedStateHandle, so they survive rotation and process death
@@ -109,6 +111,10 @@ class TaskListViewModel(
 
     // ---------- Events from the screen ----------
 
+    fun onScreenShown() {
+        analytics.logScreenView("task_list")
+    }
+
     fun onSearchChange(text: String) {
         savedStateHandle[KEY_SEARCH] = text
     }
@@ -129,6 +135,7 @@ class TaskListViewModel(
             importState.update { it.copy(isImporting = true, message = null) }
             val message = try {
                 val count = repository.importExampleTasks()
+                analytics.logExampleTasksImported(count)
                 "Added $count example tasks."
             } catch (e: CancellationException) {
                 throw e
