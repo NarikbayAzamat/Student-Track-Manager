@@ -19,7 +19,6 @@ object Spacing {
     val imageSize: Dp = 96.dp        // picture in the empty state
     val progressRing: Dp = 120.dp    // circular progress on Home / Progress
     val chartHeight: Dp = 140.dp     // weekly bar chart
-    val calendarCell: Dp = 44.dp
     val fabSpace: Dp = 88.dp         // space under lists so the FAB does not cover the last card
     val progressStroke: Dp = 10.dp
     val dot: Dp = 6.dp
