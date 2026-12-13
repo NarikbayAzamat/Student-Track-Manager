@@ -7,4 +7,5 @@ import com.example.studenttaskmanager.domain.model.Task
 interface ReminderScheduler {
     fun schedule(task: Task)
     fun cancel(taskId: String)
+    fun cancelAll()
 }

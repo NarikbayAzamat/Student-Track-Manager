@@ -35,6 +35,7 @@ class WorkManagerReminderScheduler(
                     ReminderWorker.KEY_TASK_TITLE to task.title
                 )
             )
+            .addTag(TAG_REMINDER)
             .build()
         workManager.enqueueUniqueWork(workName(task.id), ExistingWorkPolicy.REPLACE, request)
     }
@@ -43,9 +44,15 @@ class WorkManagerReminderScheduler(
         workManager.cancelUniqueWork(workName(taskId))
     }
 
+    // After sign out: the next user must not get the previous user's reminders
+    override fun cancelAll() {
+        workManager.cancelAllWorkByTag(TAG_REMINDER)
+    }
+
     private fun workName(taskId: String) = "reminder_$taskId"
 
     companion object {
+        private const val TAG_REMINDER = "task_reminder"
         private val DEFAULT_TIME: LocalTime = LocalTime.of(9, 0)
     }
 }
