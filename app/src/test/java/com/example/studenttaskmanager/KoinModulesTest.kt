@@ -1,10 +1,14 @@
 package com.example.studenttaskmanager
 
-import androidx.lifecycle.SavedStateHandle
+import androidx.datastore.core.DataStore
+import androidx.work.WorkManager
+import com.example.studenttaskmanager.data.local.TaskDao
+import com.example.studenttaskmanager.data.local.TaskIdeaDao
 import com.example.studenttaskmanager.data.remote.ApiService
 import com.example.studenttaskmanager.di.appModule
 import com.example.studenttaskmanager.di.networkModule
 import com.example.studenttaskmanager.presentation.screens.detail.TaskDetailViewModel
+import com.example.studenttaskmanager.presentation.screens.edit.AddEditTaskViewModel
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -27,28 +31,31 @@ class KoinModulesTest {
     @Test
     fun appModule_hasEverythingItNeeds() {
         appModule.verify(
-            // Types that appModule uses but does not declare itself:
-            // ApiService comes from networkModule, Firebase objects from firebaseModule,
-            // SavedStateHandle is given by Android/Koin.
+            // Types that appModule uses but that other modules declare:
+            // ApiService (networkModule), Firebase objects (firebaseModule),
+            // DAOs, DataStore and WorkManager (databaseModule)
             extraTypes = listOf(
-                ApiService::class, SavedStateHandle::class,
+                ApiService::class,
                 FirebaseAuth::class, FirebaseFirestore::class,
-                FirebaseMessaging::class, FirebaseAnalytics::class
+                FirebaseMessaging::class, FirebaseAnalytics::class,
+                TaskDao::class, TaskIdeaDao::class,
+                DataStore::class, WorkManager::class
             ),
-            // TaskDetailViewModel gets its String (taskId) from parametersOf(...)
-            injections = injectedParameters(definition<TaskDetailViewModel>(String::class))
+            // Navigation arguments come from parametersOf(...)
+            injections = injectedParameters(
+                definition<TaskDetailViewModel>(String::class),
+                definition<AddEditTaskViewModel>(String::class, String::class)
+            )
         )
     }
 
     @Test
     fun networkModule_objectsAreSingletons() {
-        // Firebase needs a real Android phone, so here we only build the network objects
+        // Firebase and Room need a real Android phone, so here we only build the network objects
         val app = koinApplication { modules(networkModule) }
         val koin = app.koin
 
         assertNotNull(koin.get<ApiService>())
-
-        // single = the same object every time
         assertSame(koin.get<OkHttpClient>(), koin.get<OkHttpClient>())
         assertSame(koin.get<Retrofit>(), koin.get<Retrofit>())
         assertSame(koin.get<ApiService>(), koin.get<ApiService>())
