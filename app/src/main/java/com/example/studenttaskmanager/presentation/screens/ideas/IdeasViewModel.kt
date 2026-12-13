@@ -31,7 +31,7 @@ data class IdeasUiState(
     val content: ScreenState<List<TaskIdea>> = ScreenState.Loading,
     val isRefreshing: Boolean = false,
     // The last download failed but saved ideas are shown (offline mode banner)
-    @StringRes val offlineMessage: Int? = null,
+    @param:StringRes val offlineMessage: Int? = null,
     val addedIdeaIds: Set<Int> = emptySet()
 )
 
@@ -46,7 +46,7 @@ class IdeasViewModel(
 
     private data class RefreshState(
         val isRefreshing: Boolean = false,
-        @StringRes val errorRes: Int? = null
+        @param:StringRes val errorRes: Int? = null
     )
 
     private val refreshState = MutableStateFlow(RefreshState())

@@ -48,7 +48,7 @@ object Routes {
 }
 
 // The 4 screens of the bottom navigation bar
-enum class MainTab(val route: String, @StringRes val labelRes: Int, @DrawableRes val iconRes: Int) {
+enum class MainTab(val route: String, @param:StringRes val labelRes: Int, @param:DrawableRes val iconRes: Int) {
     HOME(Routes.HOME, R.string.tab_home, R.drawable.ic_home),
     TASKS(Routes.TASKS, R.string.tab_tasks, R.drawable.ic_tasks),
     CALENDAR(Routes.CALENDAR, R.string.tab_calendar, R.drawable.ic_calendar),

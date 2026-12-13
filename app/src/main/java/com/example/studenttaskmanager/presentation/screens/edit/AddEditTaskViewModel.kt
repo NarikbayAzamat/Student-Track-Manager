@@ -41,8 +41,8 @@ data class AddEditTaskUiState(
     val dueTime: LocalTime? = null,
     val reminderEnabled: Boolean = false,
     val isFavourite: Boolean = false,
-    @StringRes val titleError: Int? = null,      // shown under the title field
-    @StringRes val reminderError: Int? = null,   // shown under the reminder switch
+    @param:StringRes val titleError: Int? = null,      // shown under the title field
+    @param:StringRes val reminderError: Int? = null,   // shown under the reminder switch
     val today: LocalDate
 )
 

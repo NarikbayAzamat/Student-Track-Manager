@@ -22,9 +22,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 data class LoginUiState(
     val email: String = "",
     val password: String = "",
-    @StringRes val emailError: Int? = null,      // shown under the email field
-    @StringRes val passwordError: Int? = null,   // shown under the password field
-    @StringRes val formError: Int? = null,       // error from Firebase, shown under the buttons
+    @param:StringRes val emailError: Int? = null,      // shown under the email field
+    @param:StringRes val passwordError: Int? = null,   // shown under the password field
+    @param:StringRes val formError: Int? = null,       // error from Firebase, shown under the buttons
     val isLoading: Boolean = false               // true -> fields and buttons are disabled
 )
 

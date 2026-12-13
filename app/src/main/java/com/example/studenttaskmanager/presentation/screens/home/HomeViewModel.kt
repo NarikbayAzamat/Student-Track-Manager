@@ -37,7 +37,7 @@ data class HomeContent(
 )
 
 data class HomeUiState(
-    @StringRes val greetingRes: Int,
+    @param:StringRes val greetingRes: Int,
     val userName: String,
     val now: LocalDateTime,
     val content: ScreenState<HomeContent> = ScreenState.Loading
