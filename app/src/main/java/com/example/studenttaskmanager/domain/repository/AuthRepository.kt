@@ -6,6 +6,9 @@ interface AuthRepository {
     // The signed-in user's id (uid), or null if nobody is signed in
     val currentUserId: String?
 
+    // The signed-in user's email (shown in Settings)
+    val currentUserEmail: String?
+
     suspend fun signIn(email: String, password: String)
 
     suspend fun signUp(email: String, password: String)

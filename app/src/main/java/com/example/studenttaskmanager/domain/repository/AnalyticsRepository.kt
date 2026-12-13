@@ -4,7 +4,7 @@ package com.example.studenttaskmanager.domain.repository
 // Only things about tasks, never personal data (no email, no task titles).
 interface AnalyticsRepository {
 
-    // A screen was opened ("login", "task_list", "task_detail", "add_task")
+    // A screen was opened ("home", "tasks", "calendar", ...)
     fun logScreenView(screenName: String)
 
     // The user saved a new task
@@ -13,6 +13,6 @@ interface AnalyticsRepository {
     // The user marked a task as done
     fun logTaskCompleted(category: String)
 
-    // The user imported example tasks from DummyJSON
-    fun logExampleTasksImported(count: Int)
+    // The user added a task idea from the DummyJSON API
+    fun logIdeaAdded()
 }
