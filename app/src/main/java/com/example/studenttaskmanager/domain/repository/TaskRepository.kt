@@ -3,23 +3,29 @@ package com.example.studenttaskmanager.domain.repository
 import com.example.studenttaskmanager.domain.model.Task
 import kotlinx.coroutines.flow.Flow
 
-// What the app needs from "somewhere that stores tasks".
-// Only plain Kotlin here: no Retrofit, no Android. The ViewModels only know this interface,
-// so the data can come from an API, a database or a fake list in tests.
+// Where the signed-in user's tasks are stored. The ViewModels and use cases only know this interface.
+// The real class (data/repository/TaskRepositoryImpl) keeps them in Room and syncs them with Firestore.
 interface TaskRepository {
 
-    // Downloads the tasks (from the API) and returns them
-    suspend fun getTasks(): List<Task>
+    // All tasks of the signed-in user. Emits again after every change (live).
+    fun observeTasks(): Flow<List<Task>>
 
-    // The tasks we already have. Emits again after add / delete / complete.
-    val tasks: Flow<List<Task>>
+    // One task, or null if it does not exist (for example after it was deleted)
+    fun observeTask(id: String): Flow<Task?>
 
-    // One task, or null if there is no task with this id
-    fun observeTask(id: Int): Flow<Task?>
+    suspend fun getTask(id: String): Task?
 
-    suspend fun addTask(title: String, description: String, category: String)
+    // Creates the task, or updates it if a task with the same id exists
+    suspend fun saveTask(task: Task)
 
-    fun setCompleted(id: Int, isCompleted: Boolean)
+    suspend fun deleteTask(id: String)
 
-    fun deleteTask(id: Int)
+    // Deletes all completed tasks and returns them
+    suspend fun deleteCompletedTasks(): List<Task>
+
+    // Downloads the latest tasks from the cloud once (used by Retry)
+    suspend fun refresh()
+
+    // A new unique id for a task
+    fun newTaskId(): String
 }

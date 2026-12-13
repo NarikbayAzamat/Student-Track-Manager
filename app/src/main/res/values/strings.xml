@@ -1,3 +1,265 @@
 <resources>
+    <!-- All text the user sees is here (no hard-coded text in the Kotlin code) -->
     <string name="app_name">Student Task Manager</string>
+
+    <!-- Bottom navigation and screen titles -->
+    <string name="tab_home">Home</string>
+    <string name="tab_tasks">Tasks</string>
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_progress">Progress</string>
+    <string name="title_tasks">Tasks</string>
+    <string name="title_calendar">Calendar</string>
+    <string name="title_progress">Progress</string>
+    <string name="title_settings">Settings</string>
+    <string name="title_task_details">Task details</string>
+    <string name="title_new_task">New task</string>
+    <string name="title_edit_task">Edit task</string>
+    <string name="title_ideas">Task ideas</string>
+
+    <!-- Actions (buttons and menu items) -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+    <string name="action_save">Save</string>
+    <string name="action_save_changes">Save changes</string>
+    <string name="action_create_task">Create task</string>
+    <string name="action_new_task">New task</string>
+    <string name="action_add_first_task">Add your first task</string>
+    <string name="action_add_task_for_day">Add a task for this day</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_duplicate">Duplicate</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_delete_task">Delete task</string>
+    <string name="action_more">More options</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_see_all">See all</string>
+    <string name="action_go_back">Go back</string>
+    <string name="action_add_favourite">Add to favourites</string>
+    <string name="action_remove_favourite">Remove from favourites</string>
+    <string name="action_mark_done">Mark as completed</string>
+    <string name="action_mark_not_done">Mark as not completed</string>
+    <string name="action_sort">Sort</string>
+    <string name="action_show_filters">Show filters</string>
+    <string name="action_hide_filters">Hide filters</string>
+    <string name="action_reset_filters">Reset filters</string>
+    <string name="action_clear_search">Clear search</string>
+    <string name="action_pick_date">Pick a date</string>
+    <string name="action_pick_time">Pick a time (optional)</string>
+    <string name="action_clear_date">Remove date</string>
+    <string name="action_clear_time">Remove time</string>
+    <string name="action_go_to_today">Today</string>
+    <string name="action_previous_month">Previous month</string>
+    <string name="action_next_month">Next month</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="action_create_account">Create account</string>
+    <string name="action_sign_out">Sign out</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_not_now">Not now</string>
+
+    <!-- Login -->
+    <string name="login_subtitle">Plan your studies, never miss a deadline. Your tasks are synced on every phone.</string>
+    <string name="label_email">Email</string>
+    <string name="label_password">Password</string>
+    <string name="hint_password">At least 6 characters</string>
+    <string name="cd_app_logo">Student Task Manager logo</string>
+    <string name="cd_show_password">Show password</string>
+    <string name="cd_hide_password">Hide password</string>
+
+    <!-- Validation and error messages -->
+    <string name="error_email_empty">Enter your email</string>
+    <string name="error_email_invalid">This email address is not valid</string>
+    <string name="error_password_empty">Enter your password</string>
+    <string name="error_password_short">The password must have at least 6 characters</string>
+    <string name="error_email_taken">This email already has an account. Try Sign in.</string>
+    <string name="error_wrong_credentials">Wrong email or password.</string>
+    <string name="error_too_many_requests">Too many attempts. Wait a minute and try again.</string>
+    <string name="error_title_empty">Enter a title</string>
+    <string name="error_title_too_long">The title is too long (max 100 characters)</string>
+    <string name="error_reminder_needs_date">Pick a deadline to get a reminder</string>
+    <string name="error_title">Something went wrong</string>
+    <string name="error_no_internet">No internet connection. Check your Wi-Fi or mobile data.</string>
+    <string name="error_server">The server is not responding. Try again later.</string>
+    <string name="error_no_access">You do not have access to this data.</string>
+    <string name="error_signed_out">You are signed out. Sign in again.</string>
+    <string name="error_generic">Something went wrong. Try again.</string>
+    <string name="cd_error_icon">Error</string>
+    <string name="loading">Loading…</string>
+
+    <!-- Categories, priorities, sorting, filters, theme -->
+    <string name="category_university">University</string>
+    <string name="category_homework">Homework</string>
+    <string name="category_exams">Exams</string>
+    <string name="category_personal">Personal</string>
+    <string name="category_other">Other</string>
+    <string name="priority_low">Low</string>
+    <string name="priority_medium">Medium</string>
+    <string name="priority_high">High</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_deadline">Deadline</string>
+    <string name="sort_priority">Priority</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_alphabetical">A to Z</string>
+    <string name="filter_all_categories">All</string>
+    <string name="filter_status">Status</string>
+    <string name="filter_status_all">All</string>
+    <string name="filter_status_pending">Pending</string>
+    <string name="filter_status_completed">Completed</string>
+    <string name="filter_priority">Priority</string>
+    <string name="filter_more">More</string>
+    <string name="filter_favourites_only">Favourites</string>
+    <string name="filter_overdue_only">Overdue</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- Dates and deadline status -->
+    <string name="date_today">Today</string>
+    <string name="date_tomorrow">Tomorrow</string>
+    <string name="date_yesterday">Yesterday</string>
+    <string name="date_next_week">In a week</string>
+    <string name="date_with_time">%1$s, %2$s</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_no_deadline">No deadline</string>
+    <string name="status_overdue_since">Overdue · %1$s</string>
+    <string name="cd_selected">Selected</string>
+    <string name="label_favourite">Favourite</string>
+
+    <!-- Home -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_night">Good night</string>
+    <string name="greeting_with_name">%1$s, %2$s</string>
+    <string name="home_today_progress">Today\'s progress</string>
+    <string name="home_progress_message">%1$d of %2$d tasks for today are done</string>
+    <string name="home_no_tasks_today">No tasks due today</string>
+    <string name="home_no_high_priority">No urgent tasks. Nice!</string>
+    <string name="home_no_upcoming">Nothing due in the next 7 days</string>
+    <string name="home_section_today">Today</string>
+    <string name="home_section_high_priority">High priority</string>
+    <string name="home_section_upcoming">Upcoming</string>
+    <string name="home_empty_title">No tasks yet</string>
+    <string name="home_empty_message">Add your lectures, homework and exams to see your progress here.</string>
+    <string name="home_ideas_title">Need inspiration?</string>
+    <string name="home_ideas_message">Browse task ideas from the internet</string>
+    <string name="stat_due_today">Due today</string>
+    <string name="stat_overdue">Overdue</string>
+    <string name="stat_completed">Completed</string>
+    <string name="stat_pending">Pending</string>
+    <string name="stat_total">All tasks</string>
+    <string name="percent_value">%1$d%%</string>
+
+    <!-- Tasks -->
+    <string name="hint_search">Search tasks</string>
+    <string name="tasks_empty_title">No tasks yet</string>
+    <string name="tasks_empty_message">Tap + to add a lecture, a homework or an exam.</string>
+    <string name="tasks_no_results_title">No matching tasks</string>
+    <string name="tasks_no_results_message">Try another search or reset the filters.</string>
+    <plurals name="task_count">
+        <item quantity="one">%d task</item>
+        <item quantity="other">%d tasks</item>
+    </plurals>
+
+    <!-- Task details -->
+    <string name="label_description">Description</string>
+    <string name="detail_no_description">No description</string>
+    <string name="detail_section_info">Details</string>
+    <string name="label_due_date">Due date</string>
+    <string name="label_due_time">Due time</string>
+    <string name="detail_no_time">No time</string>
+    <string name="label_reminder">Reminder</string>
+    <string name="detail_reminder_on">On</string>
+    <string name="detail_reminder_off">Off</string>
+    <string name="label_created">Created</string>
+    <string name="label_completed_on">Completed on</string>
+    <string name="detail_not_found_title">Task not found</string>
+    <string name="detail_not_found_message">This task was deleted or does not exist.</string>
+    <string name="dialog_delete_title">Delete task?</string>
+    <string name="dialog_delete_message">\"%1$s\" will be deleted. You cannot undo this.</string>
+
+    <!-- Add / edit task -->
+    <string name="label_title">Title</string>
+    <string name="hint_description">Notes, room, links…</string>
+    <string name="char_counter">%1$d/%2$d</string>
+    <string name="label_category">Category</string>
+    <string name="label_priority">Priority</string>
+    <string name="label_deadline">Deadline</string>
+    <string name="reminder_hint">Notification: %1$s</string>
+    <string name="reminder_needs_date_hint">Pick a deadline first</string>
+    <string name="favourite_hint">Show this task with a star</string>
+
+    <!-- Calendar -->
+    <string name="calendar_empty_title">Free day</string>
+    <string name="calendar_empty_message">No tasks on this day.</string>
+    <plurals name="cd_calendar_day">
+        <item quantity="one">%1$s, %2$d task</item>
+        <item quantity="other">%1$s, %2$d tasks</item>
+    </plurals>
+
+    <!-- Progress -->
+    <string name="progress_overall">Overall progress</string>
+    <string name="progress_overall_message">%1$d of %2$d tasks completed</string>
+    <string name="progress_completed_today">Completed today: %1$d</string>
+    <string name="progress_last_seven_days">Completed in the last 7 days</string>
+    <string name="progress_this_week">This week: %1$d</string>
+    <string name="progress_by_category">Tasks by category</string>
+    <string name="progress_by_priority">Tasks by priority</string>
+    <string name="progress_empty_title">No statistics yet</string>
+    <string name="progress_empty_message">Add and complete tasks to see your progress.</string>
+    <string name="cd_chart_bar">%1$s: %2$d completed</string>
+
+    <!-- Settings -->
+    <string name="settings_signed_in_as">Signed in as</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_tasks">Tasks</string>
+    <string name="settings_default_sort">Default sort order</string>
+    <string name="settings_clear_completed">Clear completed tasks</string>
+    <string name="settings_clear_completed_hint">Delete all finished tasks</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_reminders">Deadline reminders</string>
+    <string name="settings_reminders_hint">Get a notification when a task is due</string>
+    <string name="settings_notifications_blocked">Notifications are blocked for this app</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_about_text">Student Task Manager is a KBTU Android Development course project: Jetpack Compose, MVVM + Clean Architecture, Room, DataStore, Retrofit, Firebase and Koin.</string>
+    <string name="dialog_clear_title">Clear completed tasks?</string>
+    <string name="dialog_clear_message">All completed tasks will be deleted on all your devices.</string>
+    <string name="dialog_sign_out_title">Sign out?</string>
+    <string name="dialog_sign_out_message">Your tasks stay saved in your account.</string>
+
+    <!-- Notification permission -->
+    <string name="permission_title">Allow notifications</string>
+    <string name="permission_explanation">Reminders are shown as notifications. Without this permission the app cannot remind you about deadlines. You can allow it in the phone settings.</string>
+    <string name="permission_open_settings">Open settings</string>
+
+    <!-- Ideas (DummyJSON API) -->
+    <string name="ideas_subtitle">From the DummyJSON API</string>
+    <string name="ideas_loading">Downloading ideas…</string>
+    <string name="ideas_offline">Offline mode: showing saved ideas. %1$s</string>
+    <string name="ideas_empty_title">No ideas yet</string>
+    <string name="ideas_empty_message">Tap Refresh to download ideas.</string>
+    <string name="cd_add_idea">Add \"%1$s\" to my tasks</string>
+    <string name="cd_idea_added">Added to your tasks</string>
+
+    <!-- Snackbar messages -->
+    <string name="message_task_created">Task created</string>
+    <string name="message_task_updated">Changes saved</string>
+    <string name="message_task_deleted">Task deleted</string>
+    <string name="message_task_completed">Task completed. Well done!</string>
+    <string name="message_task_reopened">Task marked as not completed</string>
+    <string name="message_task_duplicated">Task duplicated</string>
+    <string name="message_favourite_added">Added to favourites</string>
+    <string name="message_favourite_removed">Removed from favourites</string>
+    <string name="message_completed_cleared">Completed tasks cleared</string>
+    <string name="message_nothing_to_clear">There are no completed tasks</string>
+    <string name="message_idea_added">Idea added to your tasks</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Task reminders and updates</string>
+    <string name="notification_channel_description">Deadline reminders and messages about your tasks</string>
+    <string name="reminder_notification_title">Task due</string>
 </resources>
