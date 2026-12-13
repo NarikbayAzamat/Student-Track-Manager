@@ -36,6 +36,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true   // BuildConfig.VERSION_NAME is shown in Settings
     }
     testOptions {
         // Log.d() returns 0 in unit tests instead of crashing

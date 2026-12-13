@@ -1,15 +1,20 @@
 package com.example.studenttaskmanager.presentation.screens.login
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studenttaskmanager.R
 import com.example.studenttaskmanager.domain.repository.AnalyticsRepository
 import com.example.studenttaskmanager.domain.repository.AuthRepository
 import com.example.studenttaskmanager.domain.repository.PushTokenRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -17,9 +22,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 data class LoginUiState(
     val email: String = "",
     val password: String = "",
-    val isLoading: Boolean = false,      // true -> fields and buttons are disabled
-    val errorMessage: String? = null,    // readable message, never the raw e.message
-    val isSignedIn: Boolean = false      // true -> the screen goes to the task list
+    @StringRes val emailError: Int? = null,      // shown under the email field
+    @StringRes val passwordError: Int? = null,   // shown under the password field
+    @StringRes val formError: Int? = null,       // error from Firebase, shown under the buttons
+    val isLoading: Boolean = false               // true -> fields and buttons are disabled
 )
 
 class LoginViewModel(
@@ -31,54 +37,63 @@ class LoginViewModel(
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
-    fun onScreenShown() {
+    // One-time "signed in" event (a Channel, so it is not repeated after rotation)
+    private val _signedIn = Channel<Unit>(Channel.BUFFERED)
+    val signedIn: Flow<Unit> = _signedIn.receiveAsFlow()
+
+    init {
         analytics.logScreenView("login")
     }
 
     fun onEmailChange(text: String) {
-        _uiState.update { it.copy(email = text, errorMessage = null) }
+        _uiState.update { it.copy(email = text, emailError = null, formError = null) }
     }
 
     fun onPasswordChange(text: String) {
-        _uiState.update { it.copy(password = text, errorMessage = null) }
+        _uiState.update { it.copy(password = text, passwordError = null, formError = null) }
     }
 
-    fun onSignInClick() {
-        submit { email, password -> authRepository.signIn(email, password) }
-    }
+    fun onSignInClick() = submit { email, password -> authRepository.signIn(email, password) }
 
-    fun onCreateAccountClick() {
-        submit { email, password -> authRepository.signUp(email, password) }
-    }
+    fun onCreateAccountClick() = submit { email, password -> authRepository.signUp(email, password) }
 
     // Shared code of "Sign in" and "Create account"
     private fun submit(action: suspend (email: String, password: String) -> Unit) {
         val state = _uiState.value
         if (state.isLoading) return
         val email = state.email.trim()
-        if (email.isBlank() || state.password.isBlank()) {
-            _uiState.update { it.copy(errorMessage = "Enter your email and password.") }
+        val emailError = when {
+            email.isEmpty() -> R.string.error_email_empty
+            !EMAIL_REGEX.matches(email) -> R.string.error_email_invalid
+            else -> null
+        }
+        val passwordError = when {
+            state.password.isEmpty() -> R.string.error_password_empty
+            state.password.length < MIN_PASSWORD_LENGTH -> R.string.error_password_short
+            else -> null
+        }
+        if (emailError != null || passwordError != null) {
+            _uiState.update { it.copy(emailError = emailError, passwordError = passwordError) }
             return
         }
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, formError = null) }
             try {
                 action(email, state.password)
-                onSignedIn()
-                _uiState.update { it.copy(isLoading = false, isSignedIn = true) }
+                savePushToken()
+                _uiState.update { it.copy(isLoading = false) }
+                _signedIn.send(Unit)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Sign in / sign up failed", e)   // full error only in Logcat
-                _uiState.update { it.copy(isLoading = false, errorMessage = e.toAuthMessage()) }
+                _uiState.update { it.copy(isLoading = false, formError = e.toAuthMessageRes()) }
             }
         }
     }
 
-    // Things to do right after a successful sign-in
-    private suspend fun onSignedIn() {
-        Log.d(TAG, "Signed in, uid = ${authRepository.currentUserId}")
-        // Save the FCM token in users/{uid}. If it fails or is slow, the user can still go on.
+    // Saves the FCM token in users/{uid}. If it fails or is slow, the user can still go on.
+    private suspend fun savePushToken() {
         try {
             withTimeoutOrNull(TOKEN_TIMEOUT_MS) { pushTokenRepository.saveToken() }
         } catch (e: CancellationException) {
@@ -91,5 +106,7 @@ class LoginViewModel(
     companion object {
         private const val TAG = "LoginViewModel"
         private const val TOKEN_TIMEOUT_MS = 5_000L
+        const val MIN_PASSWORD_LENGTH = 6          // Firebase's own minimum
+        private val EMAIL_REGEX = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
     }
 }
