@@ -1,410 +1,215 @@
 # Student Task Manager
 
-A simple Android app that helps university students keep their homework, exams, reading and personal study tasks in one place, so they don't forget deadlines.
+An Android app that helps university students plan lectures, homework and exams, never miss a deadline and see their progress. Tasks are stored on the phone (Room) and synced to the cloud (Firebase), so they work offline and appear on every phone where the student signs in.
 
-Built with **Kotlin** and **Jetpack Compose** (Material 3) as a university assignment.
+Final project for the KBTU **Android Development** course. Kotlin, Jetpack Compose, MVVM + Clean Architecture.
 
----
+| | |
+|---|---|
+| **Download** | Debug APK in [GitHub Releases](https://github.com/NarikbayAzamat/Student-Track-Manager/releases) |
+| **Demo video (2 min)** | _link will be added here_ |
+| **Min / target SDK** | 24 (Android 7.0) / 37 |
 
-## Functionality
+## Screenshots
 
-- User can **create an account and sign in** with email and password (Firebase Authentication). Errors are shown as readable messages (wrong email or password, email already used, weak password, no connection).
-- The user **stays signed in** after closing the app, and can **sign out** from the top bar.
-- Each user's tasks are stored in **Cloud Firestore** under their own account, so they are the same on every phone.
-- The task list is **live**: a change made on another phone or in the Firebase console appears without refreshing.
-- Only the owner can read and write their tasks (Firestore security rules).
-- User can **import example tasks** from the [DummyJSON](https://dummyjson.com/todos) REST API into their account.
-- The app receives **push notifications** (Firebase Cloud Messaging), both when it is open and in the background.
-- The app logs anonymous **Analytics** events (task created, task completed, screens opened).
-- User can search tasks by title or description.
-- User can filter tasks by category with chips (All, Homework, Exam, Reading, Project, Personal).
-- A loading spinner is shown while tasks load. Errors do not crash the app: they show a message and a **Retry** button.
-- User can open a task to see its full details, mark it as completed with a switch, or delete it.
-- Completed tasks are crossed out and shown as "Done".
-- User can add a new task with a title, description and category. The Save button is disabled while the title is empty.
-- A friendly empty state is shown when there are no tasks or nothing matches the search or filter.
-- Search text, selected filter and the typed form survive phone rotation.
-- Long task titles are cut with "..." so the layout does not break.
-- The app supports light and dark mode.
-
-> DummyJSON todos have no category or description, so imported tasks get a category from the todo's `userId`.
-
----
-
-## Screens
-
-*(Screenshots from SIS 3. Since then the app also has a login screen, and the list screen has a search field and Import / Sign out buttons.)*
-
-| Screen | Light mode | Dark mode |
+| Home | Tasks | Task details |
 |---|---|---|
-| Task list | <img src="screenshots/task-list-light.png" width="220"> | <img src="screenshots/task-list-dark.png" width="220"> |
-| Task details | <img src="screenshots/task-details-light.png" width="220"> | <img src="screenshots/task-details-dark.png" width="220"> |
-| Add task | <img src="screenshots/add-task-light.png" width="220"> | <img src="screenshots/add-task-dark.png" width="220"> |
-| Empty state | <img src="screenshots/empty-state-light.png" width="220"> | <img src="screenshots/empty-state-dark.png" width="220"> |
+| ![Home](screenshots/final/01-home-light.png) | ![Tasks](screenshots/final/02-tasks-light.png) | ![Task details](screenshots/final/03-task-details-light.png) |
 
----
-
-## Sketch vs. final app
-
-The labeled sketches are in the [`design/`](design) folder (they were my first commit).
-
-| Screen | Sketch | App |
+| Add task | Calendar (dark) | Progress (dark) |
 |---|---|---|
-| Task list | <img src="design/01-task-list-annotations.png" width="220"> | <img src="screenshots/task-list-dark.png" width="220"> |
-| Task details | <img src="design/02-task-details-annotations.png" width="220"> | <img src="screenshots/task-details-dark.png" width="220"> |
-| Add task | <img src="design/03-add-task-annotaions.png" width="220"> | <img src="screenshots/add-task-dark.png" width="220"> |
+| ![Add task](screenshots/final/04-add-task-light.png) | ![Calendar](screenshots/final/05-calendar-dark.png) | ![Progress](screenshots/final/06-progress-dark.png) |
 
-**What stayed the same**
+## Features
 
-- Every screen is a `Scaffold` with a `TopAppBar`; details and add task have a back arrow.
-- Task list: `LazyRow` of chips, a "Your tasks" header, a `LazyColumn` of `Card`s (each card is a `Row` with the category square and a `Column` of 2 `Text`s) and a "+" FAB.
-- Task details: title, a `Row` with 2 badges (category + status), description and a `Row` with "Mark as completed" + `Switch`.
-- Add task: labels, two text fields, a `Row` of category chips and a `Row` with Cancel / Save.
+**Tasks**
+- Create, view, edit, duplicate and delete tasks (delete asks for confirmation on the details screen, and the list offers **Undo**).
+- Title, description, category (University, Homework, Exams, Personal, Other), priority (Low, Medium, High), due date and optional due time, favourite flag.
+- Mark as completed / not completed, with Undo.
+- Overdue detection: overdue tasks are shown in red, tasks due today in amber.
+- Validation messages under the fields (empty title, too long title, reminder without a date).
 
-**What changed and why**
+**Finding tasks**
+- Search by title or description.
+- Filters: category chips, status (all / pending / completed), priority, favourites only, overdue only, "Reset filters".
+- Sorting: deadline, priority, newest, oldest, A to Z. The default sort order is a setting.
 
-- **Categories.** The sketch had Study / Exam / Other. In the app I used Homework, Exam, Reading, Project and Personal, because they match real student tasks better. The chips are in a `LazyRow` on the Add Task screen too, because 5 chips don't fit in one row on small phones.
-- **Header counter.** "Your tasks" now shows how many tasks are visible, e.g. "Your tasks (12)".
-- **Delete button.** I added a "Delete task" button on the detail screen; it was missing in the sketch.
-- **Empty state.** Not in the sketch. When a category has no tasks (try "Project"), the app shows an image and a short message instead of a blank screen.
-- **Category square.** In the sketch it was labeled "Image"; in the app it is a `Box` with the first two letters of the category. The real `Image` (with a `contentDescription`) is used in the empty state.
+**Planning and progress**
+- **Home** dashboard: greeting, today's progress ring, numbers (due today, overdue, completed, pending), today's / high-priority / upcoming tasks.
+- **Calendar**: month grid with dots on days that have tasks (red = overdue), tasks of the selected day, "add a task for this day".
+- **Progress**: overall completion, tasks completed in the last 7 days (bar chart), tasks by category and by priority.
 
----
-
-## How it is built
-
-**Navigation.** Navigation Compose connects the 3 screens (`presentation/navigation/AppNavigation.kt`). The list screen opens `task_detail/{taskId}`; `AppNavigation` reads `taskId` and Koin passes it to `TaskDetailViewModel` with `parametersOf(taskId)`.
-
-**Architecture.** MVVM with data / domain / presentation layers, connected with Koin dependency injection, with Firebase as the backend. See the [Architecture](#architecture) section below.
-
-**Reusable composables** (`ui/components/`):
-
-| Component | What it is | Used in |
-|---|---|---|
-| `TaskAppBar` | Top bar with optional back arrow and action icons | List, Details, Add task |
-| `SectionHeader` | Small primary-colored title | List, Details, Add task |
-| `TagChip` | Selectable filter chip | List (filter), Add task (category) |
-| `EmptyState` | Image + title + message (+ optional button) | List (empty + error with Retry), Details (task not found) |
-| `LoadingState` | Spinner + text | List, Details |
-| `CategoryAvatar` | Square with category letters | `TaskCard` |
-| `InfoBadge` | Non-clickable label | Details (category and status) |
-| `TaskCard` | One task in the list | List |
-
-Every screen and component has a `@Preview`, including dark mode previews.
-
-**Styling.**
-- Custom green color scheme (light + dark) made with Material Theme Builder. All color values are only in `ui/theme/Color.kt`. Dynamic color is turned off, so the app always uses our own colors.
-- All text styles come from `MaterialTheme.typography` (`ui/theme/Type.kt`). Screens don't have font sizes.
-- Spacing uses only 4, 8, 16 and 24 dp from the `Spacing` object (`ui/theme/Spacing.kt`).
-- Buttons have `heightIn(min = 48.dp)`. Icon buttons, chips and the switch are already 48 dp touch targets in Material 3.
-
----
+**Other**
+- **Reminders**: a notification at the due time (or 09:00 on the due day), planned with WorkManager. Asks for the notification permission when the user turns a reminder on; if the user denies it, a dialog explains why it is needed and opens the phone settings.
+- **Task ideas** from the [DummyJSON](https://dummyjson.com/todos) REST API, cached in Room, so they are shown offline too ("Offline mode" banner). One tap adds an idea to your tasks.
+- **Settings** (saved with DataStore): theme (system / light / dark), default sort order, reminders on/off, clear completed tasks, sign out.
+- **Account**: sign up, sign in and sign out with Firebase Authentication. The session is remembered.
+- **Sync**: tasks are saved in Firestore under `users/{uid}/tasks`; a change on one phone appears on the other.
+- Light and dark theme, portrait and landscape, animations (screen transitions, list items, progress rings, month change, expanding filters).
 
 ## Architecture
 
-### Firebase (SIS 7)
+MVVM + Clean Architecture in one module, with 4 packages: `presentation`, `domain`, `data`, `di`.
 
-**The one idea: everything hangs off the user's `uid`.** Firebase Authentication gives it, Firestore stores the tasks under it, the security rules check it, and the FCM token is saved next to it.
-
-```text
-users/{uid}                    { fcmToken: "..." }        <- saved after sign-in and in onNewToken
-users/{uid}/tasks/{taskId}     { title, description, category, done, createdAt }
+```mermaid
+flowchart TB
+    subgraph presentation["presentation (Jetpack Compose)"]
+        Screen["Screen (stateless)"] -- "events (clicks)" --> VM["ViewModel\nStateFlow&lt;UiState&gt;"]
+        VM -- "state" --> Screen
+    end
+    subgraph domain["domain (pure Kotlin)"]
+        UC["Use cases\nSaveTask, FilterAndSortTasks,\nGetTaskStatistics, ..."]
+        RI["Repository interfaces\nTaskRepository, SettingsRepository, ..."]
+        M["Models\nTask, TaskFilter, AppSettings"]
+    end
+    subgraph data["data"]
+        Impl["Repository implementations"]
+        Room[("Room\ntasks + idea cache")]
+        DS[("DataStore\nsettings")]
+        FS[("Firestore\nusers/{uid}/tasks")]
+        Auth["Firebase Auth"]
+        API["Retrofit\nDummyJSON API"]
+        WM["WorkManager\nreminders"]
+    end
+    VM --> UC --> RI
+    Impl -. implements .-> RI
+    Impl --> Room & DS & FS & Auth & API & WM
+    DI["di (Koin)"] -. creates and injects .-> VM & UC & Impl
 ```
 
-| Part | Where in the code | What it does |
+- **presentation**: one `ViewModel` per screen with one read-only `StateFlow<UiState>` (the `MutableStateFlow` is private). Every screen is split into a stateless `XxxScreen` (only draws the state and sends events up) and an `XxxRoute` (gets the ViewModel from Koin). No composable calls a repository, DAO, API or Firebase.
+- **domain**: plain Kotlin, no `android.*`, Room, Retrofit or Firebase imports. Repository interfaces, models and 17 use cases that hold the business rules (validation, overdue logic, filtering, statistics).
+- **data**: Room entities/DAOs, Firestore documents, Retrofit DTOs and **mappers** to the domain models, so no `@Entity` or JSON class reaches the UI.
+- **di**: Koin modules: `networkModule`, `firebaseModule`, `databaseModule`, `appModule`.
+
+**Offline-first tasks.** Room is the single source of truth: the screens always read Room. A save goes to Room first and then to Firestore. A Firestore snapshot listener copies changes from the cloud into Room. So the app works without internet and syncs when it is back. **Retry** downloads the tasks from the server again.
+
+**Data flow, one example (tap the checkbox on a task):**
+`TaskCard` → `TasksViewModel.onToggleComplete()` → `ToggleTaskCompletionUseCase` → `TaskRepository.saveTask()` → Room (+ Firestore) → Room's `Flow` emits → `stateIn` → new `UiState` → the card is redrawn. A Snackbar offers Undo.
+
+### Package tree
+
+```text
+app/src/main/java/com/example/studenttaskmanager/
+├── MainActivity.kt                 # the only Activity: hosts the Compose UI
+├── StudentTaskApp.kt               # Application: starts Koin, creates the notification channel
+├── di/
+│   ├── AppModule.kt                # repositories, use cases, ViewModels, Clock, dispatcher
+│   ├── DatabaseModule.kt           # Room, DAOs, DataStore, WorkManager
+│   ├── FirebaseModule.kt           # FirebaseAuth, Firestore, Analytics, Messaging
+│   └── NetworkModule.kt            # OkHttp, Retrofit, ApiService
+├── domain/
+│   ├── model/                      # Task, TaskFilter, AppSettings, TaskStatistics, DeadlineStatus, ...
+│   ├── repository/                 # TaskRepository, SettingsRepository, AuthRepository, ... (interfaces)
+│   └── usecase/                    # SaveTask, ToggleTaskCompletion, FilterAndSortTasks, GetTaskStatistics, ...
+├── data/
+│   ├── local/                      # Room: AppDatabase, TaskEntity, TaskDao, idea cache, mappers; DataStore
+│   ├── firestore/                  # TaskDocument + mappers
+│   ├── remote/                     # Retrofit ApiService + TodoDto
+│   ├── repository/                 # implementations of the domain interfaces
+│   ├── reminder/                   # WorkManagerReminderScheduler
+│   └── notification/               # NotificationHelper, ReminderWorker, PushService (FCM)
+└── presentation/
+    ├── app/                        # StudentTaskManagerApp (root), MainViewModel (theme + start screen)
+    ├── navigation/                 # routes, bottom-bar tabs, NavHost
+    ├── theme/                      # colors, typography, shapes, spacing (design system)
+    ├── common/                     # ScreenState, UiEvent, Snackbar, permission helper, shared task actions
+    ├── components/                 # TaskCard, chips, cards, charts, empty/error/loading states, dialogs
+    └── screens/                    # login, home, tasks, calendar, progress, detail, edit, settings, ideas
+```
+
+Each folder in `screens/` has `XxxScreen.kt`, `XxxRoute.kt` and `XxxViewModel.kt`.
+
+## Screens and navigation
+
+| Screen | Route | How to open |
 |---|---|---|
-| Setup | `app/build.gradle.kts`, `gradle/libs.versions.toml`, `app/google-services.json` | Firebase BoM 34.3.0 (auth, firestore, messaging, analytics, no `-ktx`), google-services plugin 4.5.0, `kotlinx-coroutines-play-services` for `.await()` |
-| Koin | `di/FirebaseModule.kt` | `single` `FirebaseAuth`, `FirebaseFirestore`, `FirebaseAnalytics`, `FirebaseMessaging`. Repositories get them in their constructors; no repository or ViewModel writes `Firebase.auth` / `Firebase.firestore` |
-| Sign-in | `AuthRepository` → `AuthRepositoryImpl`, `presentation/screens/login/` | `signInWithEmailAndPassword` / `createUserWithEmailAndPassword` + `.await()`. `toAuthMessage()` turns Firebase exceptions into readable text. `isLoading` disables the buttons |
-| Session | `MainActivity` | start screen = `if (authRepository.currentUserId != null) TASK_LIST else LOGIN`. Sign out returns to the login screen and clears the back stack |
-| Data | `TaskRepository` → `TaskRepositoryImpl`, `data/firestore/TaskDocument.kt` | add / toggle (`update("done", ...)`) / delete in `users/{uid}/tasks`. `TaskDocument` has a default value on every field, `@DocumentId val id: String = ""` and `@ServerTimestamp createdAt` |
-| Live list | `TaskRepositoryImpl.observeTasks()`, `TaskListViewModel.uiState` | `orderBy("createdAt").snapshots()` → `Flow<List<Task>>`; the ViewModel maps it to Loading / Success / Error, `catch`es errors and uses `stateIn(viewModelScope, WhileSubscribed(5_000), ...)` |
-| Rules | [`firestore.rules`](firestore.rules) | only `request.auth.uid == userId` can read and write `users/{userId}/**`; not test mode |
-| Push | `PushService`, `notifications/NotificationHelper.kt`, `PushTokenRepositoryImpl` | token saved with `SetOptions.merge()` after sign-in and in `onNewToken`; `onMessageReceived` builds the notification on the `task_updates` channel; `POST_NOTIFICATIONS` is asked right after sign-in on Android 13+ |
-| Analytics | `AnalyticsRepository` → `AnalyticsRepositoryImpl` | `task_created` (param `category`), `task_completed` (param `category`), `example_tasks_imported` (param `count`), and `SCREEN_VIEW` from a `LaunchedEffect(Unit)` in every Route. No personal data |
+| Login | `login` | start screen when signed out |
+| Home | `home` | bottom bar |
+| Tasks | `tasks` | bottom bar |
+| Calendar | `calendar` | bottom bar |
+| Progress | `progress` | bottom bar |
+| Task details | `task/{taskId}` | tap a task (**navigation argument**) |
+| Add / edit task | `task_edit?taskId={taskId}&date={date}` | "+" button, "Edit", or "add a task for this day" |
+| Settings | `settings` | settings icon on Home |
+| Task ideas | `ideas` | "Need inspiration?" card on Home |
 
-**Why `TaskDocument` and not `Task` in Firestore?** The domain `Task` stays plain Kotlin (no Firebase annotations). Also, Firestore would save a Kotlin `isCompleted` property as `completed`, so the Firestore class uses `done`.
+Every screen that loads data has **Loading**, **Empty** and **Error + Retry** states (`presentation/common/ScreenState.kt`).
 
-**Errors in the live list** (`presentation/screens/list/TaskErrors.kt`)
+## Setup
 
-| Error | Message |
+1. Clone the repository and open it in **Android Studio** (2026.1 or newer).
+2. **Firebase** (`google-services.json` is not in Git because it belongs to my Firebase project):
+   1. Create a project in the [Firebase console](https://console.firebase.google.com/) and add an Android app with the package name `com.example.studenttaskmanager`.
+   2. Download `google-services.json` and put it into the `app/` folder.
+   3. **Authentication** → Sign-in method → enable **Email/Password**.
+   4. **Firestore Database** → create a database, then paste the rules from [`firestore.rules`](firestore.rules) and publish them. Every user can only read and write `users/{their uid}` and the documents under it.
+   5. (Optional) **Cloud Messaging** for push messages and **Analytics** → DebugView for events.
+3. Sync Gradle and press **Run**. To build the APK: **Build → Build App Bundle(s) / APK(s) → Build APK(s)**; the file is `app/build/outputs/apk/debug/app-debug.apk`.
+4. Unit tests: in the Gradle panel run `app → Tasks → other → testDebugUnitTest` (or `./gradlew testDebugUnitTest`).
+
+## Libraries
+
+| Library | Used for |
 |---|---|
-| `FirebaseFirestoreException` `PERMISSION_DENIED` | "You don't have access to these tasks. Please sign in again." |
-| `FirebaseFirestoreException` `UNAVAILABLE` | "No connection to the server. Check your internet and press Retry." |
-| `IOException` (Import without internet) | "No internet connection. Check your Wi-Fi and try again." |
-| `HttpException` (Import, server error) | "Server error (code 404). Please try again later." |
+| Jetpack Compose + Material 3 (BOM 2026.02.01) | the whole UI |
+| Navigation Compose 2.9.0 | screens, arguments, bottom navigation |
+| Lifecycle ViewModel / runtime-compose 2.11.0 | ViewModels, `collectAsStateWithLifecycle` |
+| Kotlin Coroutines + Flow | async work, `StateFlow`, `stateIn`, `combine` |
+| Room 2.8.4 (KSP 2.3.4) | local database: tasks and the idea cache |
+| DataStore Preferences 1.1.7 | settings (theme, sort order, reminders) |
+| WorkManager 2.10.1 | deadline reminders |
+| Retrofit 2.11.0 + Gson, OkHttp logging 4.12.0 | DummyJSON REST API |
+| Firebase BoM 34.3.0: Auth, Firestore, Messaging, Analytics | account, cloud sync, push, events |
+| Koin 4.1.1 | dependency injection |
+| desugar_jdk_libs 2.1.5 | `java.time` (LocalDate) on Android 7 |
+| JUnit 4, kotlinx-coroutines-test, koin-test | unit tests |
 
-**Retry** increases a counter; `flatMapLatest` then starts listening to Firestore again.
+## Tests
 
-**Tested** on the emulator:
-- sign-up and sign-in, including the error messages (empty form, weak password)
-- session after closing the app, and Sign out
-- add and import tasks; a change made in the Firebase console appears in the app without a refresh
-- Rules Playground: my uid is allowed, another uid is denied
-- a test push message from the console, with the app in the background and open
-- the Analytics events in DebugView
+21 unit tests in `app/src/test` (run in Android Studio, all passing):
+- `SaveTaskUseCaseTest`: validation, new task id and time, trimming, reminder planned/removed.
+- `FilterAndSortTasksUseCaseTest`: search, every filter, every sort order.
+- `GetTaskStatisticsUseCaseTest`: empty list (no division by zero), counts and rates.
+- `TaskActionsUseCasesTest`: complete/reopen with reminders, duplicate, clear completed.
+- `TasksViewModelTest`: empty state, default sort from settings, search with no results, delete + Undo, Retry.
+- `KoinModulesTest`: every Koin definition can be created.
 
-### Layers (SIS 5)
+## Requirements → where to find them
 
-*(In SIS 5 the whole list came from DummyJSON. Since SIS 7 the list comes from Firestore, and DummyJSON is used by the **Import example tasks** button.)*
-
-```text
-presentation  ──►  domain  ◄──  data
-(screens,          (Task,       (Retrofit, DTOs,
- ViewModels)        interface)   TaskRepositoryImpl)
-```
-
-| Layer | Package | What is inside | Knows about |
-|---|---|---|---|
-| **domain** | `domain/model`, `domain/repository` | `Task` data class, `categories`, interfaces `TaskRepository`, `AuthRepository`, `PushTokenRepository`, `AnalyticsRepository` | nothing (plain Kotlin, no Firebase, no Retrofit, no Android) |
-| **data** | `data/remote`, `data/firestore`, `data/repository` | `ApiService`, `TodoDto`, `TaskDocument`, the `...RepositoryImpl` classes | domain + Retrofit + Firebase |
-| **presentation** | `presentation/...` | screens, Routes, ViewModels, components, theme | domain only (the interface) |
-| **di** | `di/NetworkModule.kt`, `di/FirebaseModule.kt`, `di/AppModule.kt` | Koin modules: build OkHttp, Retrofit, the API, the Firebase objects, the repositories and the ViewModels | everything, this is where layers are connected |
-
-**How the data got to the screen in SIS 5**
-
-1. Koin (`di/NetworkModule.kt`) creates one `OkHttpClient`, one `Retrofit` with base URL `https://dummyjson.com/` and `GsonConverterFactory`, and one `ApiService`.
-2. `ApiService.getTodos(limit)` sends `GET /todos?limit=20`. The JSON is `{ "todos": [ ... ] }`, so it returns the wrapper `TodosResponse(todos: List<TodoDto>)`.
-3. `TaskRepositoryImpl.getTasks()` calls the API and turns every `TodoDto` into our `Task` with the mapper `TodoDto.toTask()` (`todo` → `title`, `completed` → `isCompleted`).
-4. `TaskListViewModel` (it only knows the `TaskRepository` interface) calls `repository.getTasks()` inside `viewModelScope.launch` and `try`, then sets `TasksState.Success(tasks)`. In `catch` it sets `TasksState.Error(message)`.
-5. `TaskListScreen` shows the state with `when (state)`.
-
-**Loading / Success / Error**
-
-```kotlin
-sealed interface TasksState {
-    data object Loading : TasksState
-    data class Success(val tasks: List<Task>) : TasksState
-    data class Error(val message: String) : TasksState
-}
-```
-
-| State | What the screen shows |
+| Requirement | Where |
 |---|---|
-| `Loading` (the start state) | `LoadingState` spinner |
-| `Success` with tasks | `LazyColumn` of `TaskCard`s |
-| `Success` with an empty list | `EmptyState` "No tasks found" |
-| `Error` | the message + **Retry** button |
+| AR-1 Packages presentation / domain / data / di | `app/src/main/java/com/example/studenttaskmanager/` |
+| AR-2 Domain has no Android / Room / Retrofit / Firebase | `domain/` (only `java.*` and `kotlinx.coroutines`) |
+| AR-3 Interfaces in domain, implementations in data | `domain/repository/*` ↔ `data/repository/*Impl.kt` |
+| AR-4 Use cases called by ViewModels | `domain/usecase/*`, e.g. `SaveTaskUseCase` in `AddEditTaskViewModel`, `FilterAndSortTasksUseCase` in `TasksViewModel` |
+| AR-5 One ViewModel per screen, one read-only `StateFlow` | `presentation/screens/*/XxxViewModel.kt` |
+| AR-6 Unidirectional data flow, no data access in composables | `XxxScreen.kt` (state in, events out), `XxxRoute.kt` |
+| AR-7 Dependencies through Koin | `di/*.kt`, `koinViewModel()` in every Route |
+| AR-8 Mappers, no `@Entity` / DTO in the UI | `data/local/TaskMappers.kt`, `data/firestore/TaskDocument.kt`, `data/repository/TaskIdeaRepositoryImpl.kt` |
+| AR-9 Single Activity with NavHost | `MainActivity.kt`, `presentation/navigation/AppNavigation.kt` |
+| AR-10 Service in the manifest | `AndroidManifest.xml` → `data.notification.PushService` |
+| FN-2 Create / read / update / delete | `AddEditTaskViewModel`, `TaskDetailViewModel`, `TaskActionsViewModel` |
+| FN-3 4+ screens, navigation argument | `AppNavigation.kt` (`task/{taskId}`) |
+| FN-4 Retrofit + JSON | `data/remote/ApiService.kt`, `TaskIdeaRepositoryImpl.kt` |
+| FN-5 Loading / Empty / Error + Retry | `presentation/common/ScreenState.kt`, `components/StateViews.kt` |
+| FN-6 Room entity / DAO / database, DAO returns `Flow` | `data/local/TaskEntity.kt`, `TaskDao.kt`, `AppDatabase.kt` |
+| FN-7 DataStore setting that persists | `data/repository/SettingsRepositoryImpl.kt`, Settings screen |
+| FN-8 API data cached in Room, shown offline | `TaskIdeaEntity`, `TaskIdeaDao`, `IdeasViewModel` (offline banner) |
+| FN-9 Survives rotation | ViewModels + `rememberSaveable` for dialogs and local UI state |
+| FN-10 `viewModelScope`, IO dispatcher | ViewModels; `ioDispatcher` in `TaskRepositoryImpl`, `TaskIdeaRepositoryImpl` |
+| FN-11 `stateIn` + `catch` | e.g. `HomeViewModel`, `TasksViewModel`, `ProgressViewModel` |
+| FN-12 Runtime permission (notifications) | `common/NotificationPermission.kt`, `AddEditTaskRoute`, `SettingsRoute`, `components/Dialogs.kt` |
+| FN-13 Firebase Auth sign up / in / out + session | `AuthRepositoryImpl`, `LoginViewModel`, `SettingsViewModel`, `MainViewModel` |
+| FN-14 Firestore `users/{uid}`, owner-only rules | `TaskRepositoryImpl`, `PushTokenRepositoryImpl`, [`firestore.rules`](firestore.rules) |
+| UI-2 Lazy lists with stable keys, Scaffold + TopAppBar | `items(..., key = { it.id })` in every list, `components/AppScaffold.kt` |
+| UI-3 / UI-4 Custom Material 3 theme, design system, own icon | `presentation/theme/*`, `res/mipmap-*`, `res/drawable/ic_launcher_*` |
+| UI-5 Dark theme | `Theme.kt` (light + dark schemes), Settings → Theme |
+| UI-7 Accessibility | `contentDescription` on icons, 48 dp touch targets (`Spacing.touchTarget`), switch rows with `Role.Switch` |
+| UI-8 Polish | validation under fields, keyboard types, Snackbar + Undo, empty states with icon and text |
+| UI-9 Animations | `AppNavigation` (fade), `animateItem`, `AnimatedVisibility`, `AnimatedContent` (calendar), `animateFloatAsState` (rings, bars) |
+| CQ-4 User text in `strings.xml` | `res/values/strings.xml` |
 
-**Error handling** (in `TaskListViewModel.loadTasks()`)
+## AI usage
 
-| Exception | When | Message |
-|---|---|---|
-| `IOException` | Wi-Fi off, airplane mode, no internet | "No internet connection. Check your Wi-Fi and press Retry." |
-| `HttpException` | the server answers with an error code | "Server error (code 404). Please try again later." |
-| any other `Exception` | e.g. JSON we could not read | "Something went wrong. Please press Retry." |
-
-**Tested:** I ran the app and saw the list from DummyJSON. Then I turned off Wi-Fi on the emulator and pressed Refresh / Retry: the app showed "No internet connection" with a Retry button and did not crash. After turning Wi-Fi on and pressing Retry, the list came back.
-
-### Dependency injection with Koin (SIS 6)
-
-**Idea:** a class *asks* for what it needs in its constructor, it does not *build* it. Koin builds everything once, in the `di/` package, and passes it in.
-
-```kotlin
-// Before (SIS 5): the ViewModel got its repository from a hand-made object
-repository = AppContainer.taskRepository        // AppContainer built TaskRepositoryImpl(RetrofitClient.apiService)
-
-// After (SIS 6): the ViewModel only asks, Koin provides
-class TaskListViewModel(
-    private val savedStateHandle: SavedStateHandle,
-    private val repository: TaskRepository        // interface
-) : ViewModel()
-```
-
-**Who builds what**
-
-| Module | Definition | Kind | Why |
-|---|---|---|---|
-| `networkModule` (`di/NetworkModule.kt`) | `OkHttpClient` (+ logging interceptor) | `single` | one HTTP client for the whole app |
-| | `Retrofit` (base URL, Gson) | `single` | building Retrofit is expensive, one is enough |
-| | `ApiService` | `single` | created once from Retrofit |
-| `firebaseModule` (`di/FirebaseModule.kt`, SIS 7) | `FirebaseAuth`, `FirebaseFirestore`, `FirebaseAnalytics`, `FirebaseMessaging` | `single` | one instance each, passed to the repositories |
-| `appModule` (`di/AppModule.kt`) | `TaskRepository` → `TaskRepositoryImpl(get())` | `single<TaskRepository>` | one shared list of downloaded tasks; bound to the **interface** |
-| | `TaskListViewModel(get(), get())` | `viewModel` | survives rotation, cleared when the screen closes |
-| | `TaskDetailViewModel(taskId, get())` | `viewModel` with parameter | the screen passes the id: `koinViewModel { parametersOf(taskId) }` |
-| | `AddTaskViewModel(get())` | `viewModel` | |
-
-**How it starts.** `StudentTaskApp` (a custom `Application`, registered in `AndroidManifest.xml` with `android:name=".StudentTaskApp"`) calls `startKoin { androidLogger(); androidContext(...); modules(networkModule, appModule) }` before any screen opens. The Routes then get their ViewModels with `koinViewModel()`.
-
-**What was removed:** `RetrofitClient` object, `AppContainer` object, and all three `ViewModelProvider.Factory` blocks. No class builds its own dependencies anymore.
-
-**Checked in a test:** `KoinModulesTest` calls `appModule.verify(...)`, so a missing definition fails the test instead of crashing the app. A second test builds the whole graph and checks that OkHttp, Retrofit and the repository are really singletons.
-
-### MVVM (SIS 4)
-
-![MVVM architecture](design/04-architecture-mvvm.png)
-
-The plan I made before the SIS 4 refactoring is in [`design/04-architecture-plan.md`](design/04-architecture-plan.md). (The diagram shows the SIS 4 version, when the repository was still a fake server with `delay()`.)
-
-Like a restaurant:
-
-| Layer | In the restaurant | In my app |
-|---|---|---|
-| **View** | the waiter: shows things, passes orders, never cooks | `TaskListScreen`, `TaskDetailScreen`, `AddTaskScreen` (stateless) + `...Route` composables |
-| **ViewModel** | the chef: takes orders, prepares the state, survives rotation | `TaskListViewModel`, `TaskDetailViewModel`, `AddTaskViewModel` |
-| **Model / Repository** | the fridge: stores the data | `TaskRepository` interface → `TaskRepositoryImpl` (DummyJSON API) |
-
-*(The "restaurant manager" who hires everyone is Koin: it builds the repository and the ViewModels and hands them over.)*
-
-**Events go up, state comes down.**
-
-- Each screen gets only a `uiState` and lambdas. It does not know a ViewModel exists, so I can preview it in any state (loading, content, empty, error) with a fake `UiState`.
-- Each `...Route` gets its ViewModel from Koin with `koinViewModel()`, collects `uiState` with `collectAsStateWithLifecycle()`, and passes `viewModel::onSomething` as the lambdas.
-- Each ViewModel has a `private val _uiState = MutableStateFlow(...)` and a public read-only `val uiState: StateFlow`. It only changes the state with `_uiState.update { it.copy(...) }`.
-
-**TaskListUiState** — `tasksState` (Loading / Success / Error), `searchQuery`, `selectedCategory`, `categories`, `isImporting`, `message`
-
-**Events handled by the ViewModels**
-
-- `LoginViewModel`: `onEmailChange`, `onPasswordChange`, `onSignInClick`, `onCreateAccountClick`
-- `TaskListViewModel`: `onSearchChange`, `onCategorySelected`, `onRetry`, `onImportClick`, `onMessageShown`, `onSignOutClick`
-- `TaskDetailViewModel`: `onCompletedChange`, `onDeleteClick`
-- `AddTaskViewModel`: `onTitleChange`, `onDescriptionChange`, `onCategorySelected`, `onSaveClick`
-- every ViewModel: `onScreenShown` (Analytics `SCREEN_VIEW`)
-
-All searching and filtering happens in `TaskListViewModel.filterTasks()`, not in a composable.
-
-### Trace one click: the user taps the "Exam" chip
-
-1. **View.** In `presentation/screens/list/TaskListScreen.kt` the chip is a `TagChip` with `onClick = { onCategorySelected(category) }`. The screen only calls the lambda.
-2. **Route.** `presentation/screens/list/TaskListRoute.kt` passed `onCategorySelected = viewModel::onCategorySelected`, so the call goes to the ViewModel.
-3. **ViewModel.** `TaskListViewModel.onCategorySelected("Exam")`:
-   - saves "Exam" in `savedStateHandle["selected_category"]`
-   - `selectedCategory` is `savedStateHandle.getStateFlow(...)`, so it emits "Exam"
-   - `combine(tasksState, searchQuery, selectedCategory, ...)` runs again: it filters the live Firestore list with `filterTasks()` and builds a new `TaskListUiState` with `TasksState.Success(filtered)`.
-4. **State comes down.** `uiState` is a `StateFlow`, so it sends the new `TaskListUiState`. `collectAsStateWithLifecycle()` in `TaskListRoute` receives it, and Compose recomposes `TaskListScreen`.
-5. **Screen.** The "Exam" chip is now selected (`category == uiState.selectedCategory`) and the `LazyColumn` shows only exam tasks. If nothing matches, the `Success` list is empty and the empty state is shown instead.
-
-### Proof: rotation
-
-`MainActivity` logs `onCreate`, `onStart`, `onResume`, `onPause`, `onStop` and `onDestroy`. Each ViewModel logs `init` and `onCleared`. This is Logcat after I typed "exam" in the search, selected the **Exam** chip and rotated the phone twice (portrait → landscape → portrait) on the list screen. Logcat filter: `tag:MainActivity | tag:ViewModel`.
-
-```text
-2026-12-06 03:42:13.410  9391-9391  MainActivity            com.example.studenttaskmanager       D  onPause
-2026-12-06 03:42:13.423  9391-9391  MainActivity            com.example.studenttaskmanager       D  onStop
-2026-12-06 03:42:13.452  9391-9391  MainActivity            com.example.studenttaskmanager       D  onDestroy
-2026-12-06 03:42:13.470  9391-9391  MainActivity            com.example.studenttaskmanager       D  onCreate
-2026-12-06 03:42:13.479  9391-9391  MainActivity            com.example.studenttaskmanager       D  onStart
-2026-12-06 03:42:13.481  9391-9391  MainActivity            com.example.studenttaskmanager       D  onResume
-2026-12-06 03:42:16.322  9391-9391  MainActivity            com.example.studenttaskmanager       D  onPause
-2026-12-06 03:42:16.328  9391-9391  MainActivity            com.example.studenttaskmanager       D  onStop
-2026-12-06 03:42:16.386  9391-9391  MainActivity            com.example.studenttaskmanager       D  onDestroy
-2026-12-06 03:42:16.403  9391-9391  MainActivity            com.example.studenttaskmanager       D  onCreate
-2026-12-06 03:42:16.414  9391-9391  MainActivity            com.example.studenttaskmanager       D  onStart
-2026-12-06 03:42:16.415  9391-9391  MainActivity            com.example.studenttaskmanager       D  onResume
-```
-
-**Why the Activity was recreated but the ViewModel was not.** Rotation is a configuration change, so Android destroys `MainActivity` and creates a new one: for each rotation we see `onPause → onStop → onDestroy` and then `onCreate → onStart → onResume` again. But there is not a single `TaskListViewModel` line between them: no `onCleared` and no new `init` (its only `init` was when the app first started). ViewModels are kept in a `ViewModelStore`, which Android keeps alive during a configuration change and gives to the new Activity, so the new screen gets the same ViewModel back. Because of this, the search text, the selected filter and the loaded tasks are still there after rotation, and the app does not wait for the "server" again. `onCleared()` is called only when the screen is really finished, for example when I press back on the detail screen.
-
-### Tests
-
-`app/src/test/.../TaskListViewModelTest.kt` tests `TaskListViewModel` without a phone and without internet. Because the ViewModel only knows the `TaskRepository` interface, the test gives it a `FakeTaskRepository` instead of the real API:
-- the state starts as `Loading`, then becomes `Success`
-- the list updates live when the repository changes (like a change in the Firebase console)
-- choosing a category shows only tasks of that category
-- search finds tasks by title
-- an error in the Flow becomes `Error`, and `onRetry()` loads the tasks again
-- importing without internet shows a message and does not crash
-- importing logs an Analytics event (with a `FakeAnalyticsRepository`)
-
-`KoinModulesTest.kt` checks the Koin setup: `appModule.verify()` finds missing definitions, and a second test checks that `OkHttpClient`, `Retrofit` and `ApiService` are singletons.
-
-Run them in Android Studio: right-click `TaskListViewModelTest` → **Run**.
-
----
-
-## Current Folder Structure
-
-```text
-StudentTaskManager/
-├── app/
-│   ├── build.gradle.kts                         # dependencies (Compose, Retrofit, Koin, Firebase) + google-services plugin
-│   ├── google-services.json                     # Firebase config (NOT in Git, download it from the console)
-│   └── src/
-│       ├── main/
-│       │   ├── AndroidManifest.xml              # permissions, StudentTaskApp, PushService
-│       │   ├── java/com/example/studenttaskmanager/
-│       │   │   ├── StudentTaskApp.kt            # Application: starts Koin, creates the notification channel
-│       │   │   ├── MainActivity.kt              # picks Login or Task list from the saved session
-│       │   │   ├── PushService.kt               # FirebaseMessagingService: onNewToken, onMessageReceived
-│       │   │   ├── di/                          # Koin: the only place where objects are built
-│       │   │   │   ├── NetworkModule.kt         # single: OkHttpClient, Retrofit, ApiService
-│       │   │   │   ├── FirebaseModule.kt        # single: FirebaseAuth, Firestore, Analytics, Messaging
-│       │   │   │   └── AppModule.kt             # repositories (as interfaces) + all ViewModels
-│       │   │   ├── domain/                      # plain Kotlin, no Firebase, no Retrofit, no Android
-│       │   │   │   ├── model/
-│       │   │   │   │   ├── Task.kt              # data class Task
-│       │   │   │   │   └── Categories.kt        # list of categories
-│       │   │   │   └── repository/
-│       │   │   │       ├── TaskRepository.kt    # live list + add / complete / delete / import
-│       │   │   │       ├── AuthRepository.kt    # currentUserId, signIn, signUp, signOut
-│       │   │   │       ├── PushTokenRepository.kt
-│       │   │   │       └── AnalyticsRepository.kt
-│       │   │   ├── data/
-│       │   │   │   ├── remote/                  # DummyJSON API (Retrofit)
-│       │   │   │   │   ├── ApiService.kt        # @GET("todos")
-│       │   │   │   │   └── TodoDto.kt           # JSON classes (TodosResponse, TodoDto)
-│       │   │   │   ├── firestore/
-│       │   │   │   │   └── TaskDocument.kt      # Firestore class (@DocumentId, @ServerTimestamp)
-│       │   │   │   └── repository/
-│       │   │   │       ├── TaskRepositoryImpl.kt       # users/{uid}/tasks, snapshots()
-│       │   │   │       ├── AuthRepositoryImpl.kt       # Firebase Authentication
-│       │   │   │       ├── PushTokenRepositoryImpl.kt  # fcmToken in users/{uid}
-│       │   │   │       └── AnalyticsRepositoryImpl.kt  # logEvent(...)
-│       │   │   ├── notifications/
-│       │   │   │   └── NotificationHelper.kt    # channel + showNotification (POST_NOTIFICATIONS check)
-│       │   │   └── presentation/
-│       │   │       ├── PreviewData.kt           # fake tasks for @Preview and tests
-│       │   │       ├── navigation/
-│       │   │       │   └── AppNavigation.kt     # NavHost: login, list, detail, add
-│       │   │       ├── screens/                 # one folder per screen: Screen + Route + ViewModel
-│       │   │       │   ├── login/               # LoginScreen, LoginRoute, LoginViewModel, AuthErrors
-│       │   │       │   ├── list/                # TaskListScreen, TaskListRoute, TaskListViewModel, TaskErrors
-│       │   │       │   ├── detail/              # TaskDetailScreen, TaskDetailRoute, TaskDetailViewModel
-│       │   │       │   └── add/                 # AddTaskScreen, AddTaskRoute, AddTaskViewModel
-│       │   │       ├── components/              # reusable composables (TaskCard, EmptyState, ...)
-│       │   │       └── theme/                   # Color, Spacing, Theme, Type
-│       │   └── res/
-│       │       ├── drawable/                    # ic_task, ic_add, ic_arrow_back, ic_warning, ic_cloud_download, ic_logout
-│       │       ├── mipmap-*/                    # launcher icons
-│       │       ├── values/ , values-night/      # strings, themes
-│       │       └── xml/                         # backup rules
-│       └── test/java/com/example/studenttaskmanager/
-│           ├── FakeTaskRepository.kt            # fake data for tests (no Firebase)
-│           ├── FakeAuthRepository.kt
-│           ├── FakeAnalyticsRepository.kt
-│           ├── TaskListViewModelTest.kt         # unit tests for the ViewModel
-│           └── KoinModulesTest.kt               # checks the Koin modules
-├── design/                                      # SIS3 sketches + SIS4 architecture plan
-├── screenshots/                                 # app screenshots, light + dark
-├── gradle/
-│   └── libs.versions.toml                       # library versions
-├── firestore.rules                              # Firestore security rules (published in the console)
-├── build.gradle.kts
-├── settings.gradle.kts
-├── AI_USAGE.md                                  # how I used AI
-└── README.md
-```
-
----
-
-## Build and Run
-
-The app uses my own Firebase project. `app/google-services.json` is **not** in Git, so to build the project you need a Firebase project:
-
-1. In the [Firebase console](https://console.firebase.google.com) create a project (with Google Analytics).
-2. Add an Android app with the package name `com.example.studenttaskmanager`, download `google-services.json` and put it in the `app/` folder.
-3. Authentication → Sign-in method → turn on **Email/Password**.
-4. Firestore Database → create the database in **production mode**, then Rules → paste [`firestore.rules`](firestore.rules) → **Publish**.
-5. Open the project in Android Studio, let Gradle sync, start an emulator (with Google Play) and click **Run**.
-
-**How to test each feature**
-
-- **Sign-in errors:** try a wrong password, an email that already has an account, a 3-letter password, and Wi-Fi off.
-- **Session:** sign in, close the app from Recents, open it again: the task list opens directly.
-- **Live list:** add a task in the app and see it in Firestore (`users/<uid>/tasks`); change `done` or `title` in the console and see the app update.
-- **Rules:** Firestore → Rules → Rules Playground: reading `users/<your uid>/tasks/x` as your uid is allowed, as another uid it is denied.
-- **Push:** copy the `FCM token` line from Logcat (tag `PushToken`), then Messaging → New campaign → Notifications → **Send test message**. Try once with the app in the background (press Home) and once with it open.
-- **Analytics:** run `adb shell setprop debug.firebase.analytics.app com.example.studenttaskmanager` and open Analytics → **DebugView**.
-- **Import / no internet:** tap the cloud button to import example tasks from DummyJSON; with Wi-Fi off it shows "No internet connection" and does not crash.
-- **Dark mode:** Settings → Display → Dark theme.
+See [AI_USAGE.md](AI_USAGE.md).

@@ -122,3 +122,32 @@ The first version did not build: `Unresolved reference 'auth'` in `PushService.k
 ## What did I change or write by hand?
 
 - All Firebase console work and the tests from the README (wrong password, live update from the console, Rules Playground, test push in background and foreground, DebugView).
+
+---
+
+# Final project
+
+## Which AI tools did I use, and for what?
+
+- **Claude**: after my teacher said at the SIS 7 defense that the design needed a lot of work and the app needed more features, I gave Claude the grading grid from the final project PDF and a list of features and design changes I wanted. Claude rewrote the design system, added Room, DataStore and WorkManager, wrote the new screens (Home, Tasks, Calendar, Progress, Task details, Add/Edit, Settings, Ideas), the use cases, the unit tests and this README, and made the commits. Where my wish list and the teacher's requirements disagreed, the teacher's requirements won (for example the list said "no Firebase", but the course requires Firebase Auth and Firestore, so they stayed).
+- **Android Studio**: building, running on the emulator, the unit test runner, the Preview panel.
+
+## Cases where the AI was wrong or had to be corrected
+
+- **Compiler warnings.** The first build worked but had 12 warnings: `@StringRes val messageRes: Int` in constructors. With Kotlin 2.2 the annotation target of such a parameter is unclear (parameter or property). It was changed to `@param:StringRes`, and the next build had no warnings.
+- **The Room schema file was missing from Git.** Room (with `exportSchema = true`) writes `app/schemas/.../1.json` during the build. It only appeared after the first build on my PC, so it was committed afterwards. Because the file already existed on my PC, Android Studio refused to pull ("Untracked files prevent merge"), and the local copy had to be removed first.
+- **Two sections, one key.** On Home the same task can be in "Today" and in "High priority". `LazyColumn` crashes when two items have the same key, so the keys got a prefix (`today_<id>`, `high_<id>`).
+- **Back button pressed twice.** A fast double tap on Back could pop two screens. Now `popBackStack()` runs only when the current screen is fully shown (`Lifecycle.State.RESUMED`).
+- **Bottom navigation `popUpTo`.** The usual example uses `popUpTo(startDestination)`, but my start destination is Login, which is removed from the back stack after sign-in. That would make the back stack grow on every tab tap, so the tabs pop up to Home instead.
+
+## Things I had to check myself
+
+- **Old tasks still work.** Tasks saved in SIS 7 had other categories ("exam", "project", "reading") and no priority. `TaskCategory.fromStored()` maps them, so the old Firestore data is shown and not lost.
+- **The notification permission.** On my emulator it was already allowed from SIS 7, so the reminder switch turned on immediately. To test "Deny", the app must be uninstalled first (or the permission removed in the phone settings).
+- **Statistics with an empty list** must not divide by zero (there is a unit test for that).
+
+## What did I change or write by hand?
+
+- The list of features and design ideas, and the decision which ones to keep.
+- Building and running the app on the emulator, checking every screen in light and dark theme, and running the unit tests (21 passed).
+- The screenshots and the demo video.
