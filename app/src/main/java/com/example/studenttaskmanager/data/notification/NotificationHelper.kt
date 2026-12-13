@@ -1,4 +1,4 @@
-package com.example.studenttaskmanager.notifications
+package com.example.studenttaskmanager.data.notification
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -16,6 +16,7 @@ import com.example.studenttaskmanager.MainActivity
 import com.example.studenttaskmanager.R
 
 // Notification channel + a function that shows a notification (Lecture 11).
+// Used by reminders (ReminderWorker) and push messages (PushService).
 object NotificationHelper {
 
     // Also used in AndroidManifest.xml as the default channel for FCM messages
@@ -26,25 +27,25 @@ object NotificationHelper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Task updates",
+                context.getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Reminders and news about your tasks"
+                description = context.getString(R.string.notification_channel_description)
             }
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
         }
     }
 
-    // On Android 13+ the user must allow notifications (POST_NOTIFICATIONS)
+    // On Android 13+ the user must allow notifications (POST_NOTIFICATIONS runtime permission)
     fun canShowNotifications(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(
                 context, Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
 
-    @SuppressLint("MissingPermission")   // we check the permission with canShowNotifications()
-    fun showNotification(context: Context, title: String, body: String) {
+    @SuppressLint("MissingPermission")   // checked with canShowNotifications()
+    fun showNotification(context: Context, notificationId: Int, title: String, body: String) {
         if (!canShowNotifications(context)) return
 
         // Tapping the notification opens the app
@@ -52,11 +53,11 @@ object NotificationHelper {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val pendingIntent = PendingIntent.getActivity(
-            context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            context, notificationId, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_task)
+            .setSmallIcon(R.drawable.ic_check_circle)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -65,7 +66,6 @@ object NotificationHelper {
             .setAutoCancel(true)
             .build()
 
-        NotificationManagerCompat.from(context)
-            .notify(System.currentTimeMillis().toInt(), notification)
+        NotificationManagerCompat.from(context).notify(notificationId, notification)
     }
 }

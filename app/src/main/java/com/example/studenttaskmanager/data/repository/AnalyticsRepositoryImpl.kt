@@ -32,18 +32,18 @@ class AnalyticsRepositoryImpl(
         )
     }
 
-    override fun logExampleTasksImported(count: Int) {
+    override fun logIdeaAdded() {
         analytics.logEvent(
-            EVENT_EXAMPLE_TASKS_IMPORTED,
-            Bundle().apply { putLong(PARAM_COUNT, count.toLong()) }
+            EVENT_IDEA_ADDED,
+            Bundle().apply { putString(PARAM_SOURCE, "dummyjson") }
         )
     }
 
     companion object {
         const val EVENT_TASK_CREATED = "task_created"
         const val EVENT_TASK_COMPLETED = "task_completed"
-        const val EVENT_EXAMPLE_TASKS_IMPORTED = "example_tasks_imported"
-        const val PARAM_CATEGORY = "category"   // e.g. "Exam", not personal
-        const val PARAM_COUNT = "count"
+        const val EVENT_IDEA_ADDED = "idea_added"
+        const val PARAM_CATEGORY = "category"   // e.g. "EXAMS", not personal
+        const val PARAM_SOURCE = "source"
     }
 }

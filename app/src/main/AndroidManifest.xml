@@ -2,9 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Needed to download tasks from the DummyJSON API -->
+    <!-- Firebase and the DummyJSON task ideas API -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Android 13+: needed to show notifications (asked after sign-in, not at launch) -->
+    <!-- Android 13+: needed to show reminders and push notifications (asked when the user turns them on) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
@@ -32,7 +32,7 @@
 
         <!-- Receives push messages from Firebase Cloud Messaging -->
         <service
-            android:name=".PushService"
+            android:name=".data.notification.PushService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
@@ -45,7 +45,7 @@
             android:value="task_updates" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_task" />
+            android:resource="@drawable/ic_check_circle" />
     </application>
 
 </manifest>

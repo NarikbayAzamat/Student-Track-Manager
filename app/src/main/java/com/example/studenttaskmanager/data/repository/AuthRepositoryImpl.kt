@@ -15,6 +15,9 @@ class AuthRepositoryImpl(
     override val currentUserId: String?
         get() = auth.currentUser?.uid
 
+    override val currentUserEmail: String?
+        get() = auth.currentUser?.email
+
     override suspend fun signIn(email: String, password: String) {
         auth.signInWithEmailAndPassword(email, password).await()
     }
