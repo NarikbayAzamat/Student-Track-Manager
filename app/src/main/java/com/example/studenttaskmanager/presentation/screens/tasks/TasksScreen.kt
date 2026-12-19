@@ -23,7 +23,7 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -58,6 +58,7 @@ import com.example.studenttaskmanager.presentation.common.labelRes
 import com.example.studenttaskmanager.presentation.components.AppBottomNavigation
 import com.example.studenttaskmanager.presentation.components.AppIconButton
 import com.example.studenttaskmanager.presentation.components.AppScaffold
+import com.example.studenttaskmanager.presentation.components.ConfirmDialog
 import com.example.studenttaskmanager.presentation.components.EmptyState
 import com.example.studenttaskmanager.presentation.components.ErrorState
 import com.example.studenttaskmanager.presentation.components.LoadingState
@@ -95,6 +96,8 @@ fun TasksScreen(uiState: TasksUiState, actions: TasksActions) {
     // Local UI state (rememberSaveable keeps it after rotation)
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var showSortMenu by rememberSaveable { mutableStateOf(false) }
+    // The task the user wants to delete; the dialog asks before anything is deleted
+    var taskIdToDelete by rememberSaveable { mutableStateOf<String?>(null) }
     val focusManager = LocalFocusManager.current
 
     AppScaffold(
@@ -124,9 +127,12 @@ fun TasksScreen(uiState: TasksUiState, actions: TasksActions) {
         },
         bottomBar = { AppBottomNavigation(selectedTab = MainTab.TASKS, onTabSelected = actions.onTabSelected) },
         floatingActionButton = {
-            FloatingActionButton(onClick = actions.onAddTask) {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.action_new_task))
-            }
+            // Same labelled button as on Home, so "add" looks the same everywhere
+            ExtendedFloatingActionButton(
+                onClick = actions.onAddTask,
+                icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+                text = { Text(text = stringResource(R.string.action_new_task)) }
+            )
         }
     ) { innerPadding ->
         LazyColumn(
@@ -200,7 +206,7 @@ fun TasksScreen(uiState: TasksUiState, actions: TasksActions) {
                                 onToggleFavourite = { actions.onToggleFavourite(task) },
                                 onEdit = { actions.onEditTask(task.id) },
                                 onDuplicate = { actions.onDuplicate(task) },
-                                onDelete = { actions.onDelete(task) },
+                                onDelete = { taskIdToDelete = task.id },
                                 modifier = Modifier.animateItem()
                             )
                         }
@@ -208,6 +214,20 @@ fun TasksScreen(uiState: TasksUiState, actions: TasksActions) {
                 }
             }
         }
+    }
+
+    val taskToDelete = (uiState.content as? ScreenState.Content)?.data?.firstOrNull { it.id == taskIdToDelete }
+    if (taskToDelete != null) {
+        ConfirmDialog(
+            title = stringResource(R.string.dialog_delete_title),
+            message = stringResource(R.string.dialog_delete_message, taskToDelete.title),
+            confirmLabel = stringResource(R.string.action_delete),
+            onConfirm = {
+                taskIdToDelete = null
+                actions.onDelete(taskToDelete)
+            },
+            onDismiss = { taskIdToDelete = null }
+        )
     }
 }
 

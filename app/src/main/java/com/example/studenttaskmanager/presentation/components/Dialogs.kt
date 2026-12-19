@@ -20,7 +20,8 @@ fun ConfirmDialog(
     confirmLabel: String,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
-    isDestructive: Boolean = true
+    isDestructive: Boolean = true,
+    dismissLabel: String = stringResource(R.string.action_cancel)
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -41,7 +42,7 @@ fun ConfirmDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.action_cancel)) }
+            TextButton(onClick = onDismiss) { Text(text = dismissLabel) }
         }
     )
 }

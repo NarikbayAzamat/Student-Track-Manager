@@ -57,6 +57,8 @@
     <string name="action_sign_out">Sign out</string>
     <string name="action_clear">Clear</string>
     <string name="action_not_now">Not now</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_keep_editing">Keep editing</string>
 
     <!-- Login -->
     <string name="login_subtitle">Plan your studies, never miss a deadline. Your tasks are synced on every phone.</string>
@@ -178,7 +180,9 @@
     <string name="detail_not_found_title">Task not found</string>
     <string name="detail_not_found_message">This task was deleted or does not exist.</string>
     <string name="dialog_delete_title">Delete task?</string>
-    <string name="dialog_delete_message">\"%1$s\" will be deleted. You cannot undo this.</string>
+    <string name="dialog_delete_message">\"%1$s\" will be deleted on all your devices.</string>
+    <string name="dialog_discard_title">Discard changes?</string>
+    <string name="dialog_discard_message">You have changes that are not saved. If you leave now, they will be lost.</string>
 
     <!-- Add / edit task -->
     <string name="label_title">Title</string>

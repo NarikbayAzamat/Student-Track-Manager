@@ -167,12 +167,13 @@ Every screen that loads data has **Loading**, **Empty** and **Error + Retry** st
 
 ## Tests
 
-21 unit tests in `app/src/test` (run in Android Studio, all passing):
+24 unit tests in `app/src/test` (run in Android Studio, all passing):
 - `SaveTaskUseCaseTest`: validation, new task id and time, trimming, reminder planned/removed.
 - `FilterAndSortTasksUseCaseTest`: search, every filter, every sort order.
 - `GetTaskStatisticsUseCaseTest`: empty list (no division by zero), counts and rates.
 - `TaskActionsUseCasesTest`: complete/reopen with reminders, duplicate, clear completed.
 - `TasksViewModelTest`: empty state, default sort from settings, search with no results, delete + Undo, Retry.
+- `AddEditTaskViewModelTest`: the form knows when it has unsaved changes (so leaving asks "Discard changes?").
 - `KoinModulesTest`: every Koin definition can be created.
 
 ## Requirements → where to find them

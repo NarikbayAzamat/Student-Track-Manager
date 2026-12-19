@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -88,9 +88,12 @@ fun CalendarScreen(uiState: CalendarUiState, actions: CalendarActions) {
         },
         bottomBar = { AppBottomNavigation(selectedTab = MainTab.CALENDAR, onTabSelected = actions.onTabSelected) },
         floatingActionButton = {
-            FloatingActionButton(onClick = { actions.onAddTask(uiState.selectedDate) }) {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.action_add_task_for_day))
-            }
+            // Same labelled button as on Home, so "add" looks the same everywhere
+            ExtendedFloatingActionButton(
+                onClick = { actions.onAddTask(uiState.selectedDate) },
+                icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+                text = { Text(text = stringResource(R.string.action_new_task)) }
+            )
         }
     ) { innerPadding ->
         LazyColumn(

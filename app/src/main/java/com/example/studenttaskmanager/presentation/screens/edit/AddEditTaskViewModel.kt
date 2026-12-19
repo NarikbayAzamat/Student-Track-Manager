@@ -43,8 +43,24 @@ data class AddEditTaskUiState(
     val isFavourite: Boolean = false,
     @param:StringRes val titleError: Int? = null,      // shown under the title field
     @param:StringRes val reminderError: Int? = null,   // shown under the reminder switch
+    val hasUnsavedChanges: Boolean = false,  // true -> leaving the screen asks "Discard changes?"
     val today: LocalDate
 )
+
+// Only the fields the user can change. Comparing two of these tells if something was edited.
+private data class FormFields(
+    val title: String,
+    val description: String,
+    val category: TaskCategory,
+    val priority: TaskPriority,
+    val dueDate: LocalDate?,
+    val dueTime: LocalTime?,
+    val reminderEnabled: Boolean,
+    val isFavourite: Boolean
+)
+
+private fun AddEditTaskUiState.formFields() =
+    FormFields(title, description, category, priority, dueDate, dueTime, reminderEnabled, isFavourite)
 
 // One form for both "New task" (taskId = null) and "Edit task".
 // initialDate comes from the Calendar ("add a task for this day"), format yyyy-MM-dd.
@@ -73,6 +89,9 @@ class AddEditTaskViewModel(
     // The task before editing (null for a new task)
     private var originalTask: Task? = null
 
+    // The form as it was when the screen opened (or after loading the task)
+    private var savedForm = _uiState.value.formFields()
+
     init {
         analytics.logScreenView(if (taskId == null) "add_task" else "edit_task")
         if (taskId != null) loadTask(taskId)
@@ -100,6 +119,7 @@ class AddEditTaskViewModel(
                         )
                     }
                 }
+                savedForm = _uiState.value.formFields()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -109,26 +129,34 @@ class AddEditTaskViewModel(
         }
     }
 
-    fun onTitleChange(text: String) = _uiState.update { it.copy(title = text, titleError = null) }
+    fun onTitleChange(text: String) = editForm { it.copy(title = text, titleError = null) }
 
-    fun onDescriptionChange(text: String) = _uiState.update { it.copy(description = text) }
+    fun onDescriptionChange(text: String) = editForm { it.copy(description = text) }
 
-    fun onCategoryChange(category: TaskCategory) = _uiState.update { it.copy(category = category) }
+    fun onCategoryChange(category: TaskCategory) = editForm { it.copy(category = category) }
 
-    fun onPriorityChange(priority: TaskPriority) = _uiState.update { it.copy(priority = priority) }
+    fun onPriorityChange(priority: TaskPriority) = editForm { it.copy(priority = priority) }
 
-    fun onDueDateChange(date: LocalDate?) = _uiState.update {
+    fun onDueDateChange(date: LocalDate?) = editForm {
         // Without a date there is no time and no reminder
         if (date == null) it.copy(dueDate = null, dueTime = null, reminderEnabled = false, reminderError = null)
         else it.copy(dueDate = date, reminderError = null)
     }
 
-    fun onDueTimeChange(time: LocalTime?) = _uiState.update { it.copy(dueTime = time) }
+    fun onDueTimeChange(time: LocalTime?) = editForm { it.copy(dueTime = time) }
 
     // Called only after the notification permission was checked by the screen
-    fun onReminderChange(enabled: Boolean) = _uiState.update { it.copy(reminderEnabled = enabled, reminderError = null) }
+    fun onReminderChange(enabled: Boolean) = editForm { it.copy(reminderEnabled = enabled, reminderError = null) }
 
-    fun onFavouriteChange(favourite: Boolean) = _uiState.update { it.copy(isFavourite = favourite) }
+    fun onFavouriteChange(favourite: Boolean) = editForm { it.copy(isFavourite = favourite) }
+
+    // Every change of a form field goes through here, so "unsaved changes" is always correct
+    private fun editForm(change: (AddEditTaskUiState) -> AddEditTaskUiState) {
+        _uiState.update { state ->
+            val newState = change(state)
+            newState.copy(hasUnsavedChanges = newState.formFields() != savedForm)
+        }
+    }
 
     fun onSave() {
         val state = _uiState.value
@@ -148,7 +176,8 @@ class AddEditTaskViewModel(
                 )
                 when (val result = saveTask(input, originalTask)) {
                     is SaveTaskResult.Success -> {
-                        _uiState.update { it.copy(isSaving = false) }
+                        savedForm = _uiState.value.formFields()
+                        _uiState.update { it.copy(isSaving = false, hasUnsavedChanges = false) }
                         _events.send(UiEvent.ShowMessage(if (result.isNew) R.string.message_task_created else R.string.message_task_updated))
                         _events.send(UiEvent.NavigateBack)
                     }
