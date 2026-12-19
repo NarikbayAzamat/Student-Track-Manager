@@ -1,30 +1,42 @@
 package com.example.studenttaskmanager.presentation.screens.detail
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.studenttaskmanager.presentation.common.CollectUiEvents
+import com.example.studenttaskmanager.presentation.common.UiEvent
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
 fun TaskDetailRoute(
-    taskId: Int,
-    onBackClick: () -> Unit,
-    // Koin creates the ViewModel and passes taskId as its first constructor parameter
+    taskId: String,
+    onBack: () -> Unit,
+    onEdit: (String) -> Unit,
+    onOpenTask: (String) -> Unit,
+    // The navigation argument goes to the ViewModel's constructor
     viewModel: TaskDetailViewModel = koinViewModel { parametersOf(taskId) }
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    // After the task is deleted, go back to the list
-    LaunchedEffect(uiState.isDeleted) {
-        if (uiState.isDeleted) onBackClick()
-    }
-
+    CollectUiEvents(
+        events = viewModel.events,
+        onUndo = viewModel::onUndo,
+        onEvent = { event ->
+            when (event) {
+                UiEvent.NavigateBack -> onBack()
+                is UiEvent.OpenTask -> onOpenTask(event.taskId)
+                is UiEvent.ShowMessage -> Unit   // already shown by CollectUiEvents
+            }
+        }
+    )
     TaskDetailScreen(
         uiState = uiState,
-        onBackClick = onBackClick,
-        onCompletedChange = viewModel::onCompletedChange,
-        onDeleteClick = viewModel::onDeleteClick
+        onBack = onBack,
+        onEdit = onEdit,
+        onToggleComplete = viewModel::onToggleComplete,
+        onToggleFavourite = viewModel::onToggleFavourite,
+        onDuplicate = viewModel::onDuplicate,
+        onDeleteConfirmed = viewModel::onDeleteConfirmed,
+        onRetry = viewModel::onRetry
     )
 }
