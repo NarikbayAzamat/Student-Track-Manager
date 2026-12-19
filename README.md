@@ -7,7 +7,7 @@ Final project for the KBTU **Android Development** course. Kotlin, Jetpack Compo
 | | |
 |---|---|
 | **Download** | Debug APK in [GitHub Releases](https://github.com/NarikbayAzamat/Student-Track-Manager/releases) |
-| **Demo video (2 min)** | _link will be added here_ |
+| **Demo video (2 min)** | [Watch on YouTube](https://youtu.be/MyBXJTE6i4s) |
 | **Min / target SDK** | 24 (Android 7.0) / 37 |
 
 ## Screenshots
