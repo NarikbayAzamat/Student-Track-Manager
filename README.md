@@ -12,13 +12,23 @@ Final project for the KBTU **Android Development** course. Kotlin, Jetpack Compo
 
 ## Screenshots
 
-| Home | Tasks | Task details |
-|---|---|---|
-| ![Home](screenshots/final/01-home-light.png) | ![Tasks](screenshots/final/02-tasks-light.png) | ![Task details](screenshots/final/03-task-details-light.png) |
+Every screen in the light and the dark theme (Settings → Theme).
 
-| Add task | Calendar (dark) | Progress (dark) |
-|---|---|---|
-| ![Add task](screenshots/final/04-add-task-light.png) | ![Calendar](screenshots/final/05-calendar-dark.png) | ![Progress](screenshots/final/06-progress-dark.png) |
+| **Home** · light | **Home** · dark | **Tasks** · light | **Tasks** · dark |
+|---|---|---|---|
+| ![Home light](screenshots/final/01-home-light.png) | ![Home dark](screenshots/final/01-home-dark.png) | ![Tasks light](screenshots/final/02-tasks-light.png) | ![Tasks dark](screenshots/final/02-tasks-dark.png) |
+
+| **Task details** · light | **Task details** · dark | **New task** · light | **New task** · dark |
+|---|---|---|---|
+| ![Task details light](screenshots/final/03-task-details-light.png) | ![Task details dark](screenshots/final/03-task-details-dark.png) | ![New task light](screenshots/final/04-add-task-light.png) | ![New task dark](screenshots/final/04-add-task-dark.png) |
+
+| **Calendar** · light | **Calendar** · dark | **Progress** · light | **Progress** · dark |
+|---|---|---|---|
+| ![Calendar light](screenshots/final/05-calendar-light.png) | ![Calendar dark](screenshots/final/05-calendar-dark.png) | ![Progress light](screenshots/final/06-progress-light.png) | ![Progress dark](screenshots/final/06-progress-dark.png) |
+
+| **Settings** · light | **Settings** · dark | **Login** · light | **Login** · dark |
+|---|---|---|---|
+| ![Settings light](screenshots/final/07-settings-light.png) | ![Settings dark](screenshots/final/07-settings-dark.png) | ![Login light](screenshots/final/08-login-light.png) | ![Login dark](screenshots/final/08-login-dark.png) |
 
 ## Features
 
